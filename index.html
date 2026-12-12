@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#000000" />
-<title>VECTOR 1992 — Route Master 209</title>
+<title>VECTOR 1992 — Route Master 210</title>
 <link rel="icon" href="data:,">
 <style>
   :root {
@@ -728,8 +728,19 @@ body.clean-view .crt{display:none;}
 /* Options screen (from the title) */
 #sOptions .panel{width:min(92%,560px);margin:auto}
 #sOptions .optGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
-#sOptions .optGrid #bFull{grid-column:1 / -1}
 #sTitle .launch-links,#sTitle .launch-links:where(*){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+
+/* Speakers screen (43-speakers.js) */
+#sSpeakers .panel{width:min(94%,720px);margin:auto}
+#sSpeakers .spkGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+#sSpeakers .spk{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:7px 9px;min-height:0}
+#sSpeakers .spk b{font-size:clamp(10px,1.35vw,13px);letter-spacing:1px}
+#sSpeakers .spk small{font-size:clamp(8px,1vw,10px);opacity:.75;line-height:1.25;white-space:normal}
+#sSpeakers .spk[disabled]{opacity:.35;cursor:default}
+#sSpeakers .spk.selected{outline:2px solid #ffce78;color:#ffe1a8}
+#sSpeakers .spkNow{min-height:1.4em;text-align:center;font-weight:700;letter-spacing:2px;color:#7ff3e4;opacity:0;transition:opacity .2s}
+#sSpeakers .spkNow.on{opacity:1}
+#sOptions .optGrid #bSpeakers{grid-column:1 / -1}
 </style>
 </head>
 <body>
@@ -811,9 +822,15 @@ body.clean-view .crt{display:none;}
 
 <!-- HIGH SCORES -->
 <section id="sOptions" class="screen interactive"><div class="panel"><div class="tag">VECTOR 1992 // SETUP</div><h2>OPTIONS</h2>
-  <div class="optGrid"><button class="btn" data-toggle="music">MUSIC</button><button class="btn" data-toggle="sfx">SFX</button><button class="btn" id="bQuality" aria-label="Rendering quality">AUTO</button><button class="btn" id="bView" aria-label="Toggle CRT effects">CRT</button><button class="btn" id="bFull">FULL SCREEN</button></div>
+  <div class="optGrid"><button class="btn" data-toggle="music">MUSIC</button><button class="btn" data-toggle="sfx">SFX</button><button class="btn" id="bQuality" aria-label="Rendering quality">AUTO</button><button class="btn" id="bView" aria-label="Toggle CRT effects">CRT</button><button class="btn" id="bFull">FULL SCREEN</button><button class="btn" id="bMusicQ">MUSIC: LOSSLESS</button><button class="btn" id="bSpeakers">SPEAKERS: STEREO</button></div>
   <div class="linkrow"><button class="btn ghost" id="bHow">HOW TO PLAY</button><button class="btn ghost" id="bCredits">CREDITS</button></div>
   <button class="btn primary" id="bOptionsBack">BACK</button></div></section>
+<section id="sSpeakers" class="screen interactive"><div class="panel"><div class="tag">VECTOR 1992 // SOUND</div><h2>SPEAKERS</h2>
+  <div class="small" id="spkInfo"></div>
+  <div class="spkGrid" id="spkGrid"></div>
+  <div class="linkrow"><button class="btn ghost" id="spkSwap">SWAP LEFT / RIGHT: OFF</button><button class="btn" id="spkTest">TEST SPEAKERS</button></div>
+  <div class="spkNow" id="spkNow" aria-live="polite"></div>
+  <button class="btn primary" id="spkBack">BACK</button></div></section>
 <section id="sScores" class="screen interactive">
   <div class="panel" style="max-width:540px;">
     <div class="tag">MALARKY ARCHIVE // 1992</div>
@@ -1038,7 +1055,7 @@ body.clean-view .crt{display:none;}
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) {return false;} }
   };
 
-  const settings = Object.assign({ music: true, sfx: true, seenHow: false, lastName: "AAA", renderMode:"auto", fullscreen: true },
+  const settings = Object.assign({ music: true, sfx: true, seenHow: false, lastName: "AAA", renderMode:"auto", fullscreen: true, speakers: "stereo", swapLR: false, hq: true },
     store.get("vector1992_race_settings", {}) || {});
   // Stations before Build 207 were single songs; YOUR MIX files are not kept between visits.
   if(settings.station!=="shuffle")settings.station="auto";
@@ -1057,7 +1074,7 @@ body.clean-view .crt{display:none;}
   // The synthesized TRACKS below are only a fallback for browsers that cannot play AAC.
   // ─────────────────────────────────────────────────────────────────────
   // id -> {name, kind: "loop" | "song" | "cue", duration, loopStart?, loopEnd?}. Station ids match the radio buttons.
-  const MUSIC = {"title":{"name":"Title Screen","kind":"loop","duration":84.7465,"step":1440000,"frames":[1444800,1444800,1187832],"loopStart":2.392,"loopEnd":84.4965},"pitStop":{"name":"Pit Stop","kind":"loop","duration":144.9272,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1196505],"loopStart":7.8043,"loopEnd":144.6772},"results":{"name":"Results","kind":"loop","duration":166.1687,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,776097],"loopStart":7.545,"loopEnd":165.9187},"credits":{"name":"Victory Drive","kind":"song","duration":196.32,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,783360]},"opening":{"name":"Track 01","kind":"song","duration":188.4,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,403200],"hardEnd":true},"newKnight":{"name":"New Knight","kind":"song","duration":228.0,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,864000],"region":"east","hardEnd":true},"drive":{"name":"Brooklyn Overdrive","kind":"song","duration":243.6949,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,177356],"region":"east","hardEnd":true},"driveNight":{"name":"Midnight Stretch","kind":"song","duration":358.2349,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1355274],"region":"night"},"driveDesert":{"name":"Badlands","kind":"song","duration":358.0425,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1346040],"region":"desert"},"driveCoast":{"name":"Pacific","kind":"song","duration":358.0581,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1346790],"region":"coast"},"finish":{"name":"Finish Line","kind":"cue","duration":28.0,"step":1440000,"frames":[1344000]},"gameover":{"name":"Game Over","kind":"cue","duration":8.7132,"step":1440000,"frames":[418235]},"stingGo":{"name":"Stinger: green light","kind":"cue","duration":2.2,"step":1440000,"frames":[105600]},"stingArrive":{"name":"Stinger: pit arrival","kind":"cue","duration":3.6,"step":1440000,"frames":[172800]},"stingRecord":{"name":"Stinger: new record","kind":"cue","duration":2.4,"step":1440000,"frames":[115200]}};
+  const MUSIC = {"title":{"name":"Title Screen","kind":"loop","duration":84.7465,"step":1440000,"frames":[1444800,1444800,1187832],"flacBytes":9765938,"loopStart":2.392,"loopEnd":84.4965},"pitStop":{"name":"Pit Stop","kind":"loop","duration":144.9272,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1196505],"flacBytes":16632945,"loopStart":7.8043,"loopEnd":144.6772},"results":{"name":"Results","kind":"loop","duration":166.1687,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,776097],"flacBytes":18520155,"loopStart":7.545,"loopEnd":165.9187},"credits":{"name":"Victory Drive","kind":"song","duration":196.32,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,783360],"flacBytes":22253219},"opening":{"name":"Track 01","kind":"song","duration":188.4,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,403200],"flacBytes":21764320,"hardEnd":true},"newKnight":{"name":"New Knight","kind":"song","duration":228.0,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,864000],"flacBytes":26205344,"region":"east","hardEnd":true},"drive":{"name":"Brooklyn Overdrive","kind":"song","duration":243.6949,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,177356],"flacBytes":28403827,"region":"east","hardEnd":true},"driveNight":{"name":"Midnight Stretch","kind":"song","duration":358.2349,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1355274],"flacBytes":35750134,"region":"night"},"driveDesert":{"name":"Badlands","kind":"song","duration":358.0425,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1346040],"flacBytes":35116438,"region":"desert"},"driveCoast":{"name":"Pacific","kind":"song","duration":358.0581,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1346790],"flacBytes":37216885,"region":"coast"},"finish":{"name":"Finish Line","kind":"cue","duration":28.0,"step":1440000,"frames":[1344000],"flacBytes":2348371},"gameover":{"name":"Game Over","kind":"cue","duration":8.7132,"step":1440000,"frames":[418235],"flacBytes":821307},"stingGo":{"name":"Stinger: green light","kind":"cue","duration":2.2,"step":1440000,"frames":[105600],"flacBytes":230761},"stingArrive":{"name":"Stinger: pit arrival","kind":"cue","duration":3.6,"step":1440000,"frames":[172800],"flacBytes":379375},"stingRecord":{"name":"Stinger: new record","kind":"cue","duration":2.4,"step":1440000,"frames":[115200],"flacBytes":267157}};
   // Where the recordings come from. null: embedded AAC blocks in this file (the single-file build).
   // A path such as "audio/": separate .m4a files next to index.html (the web build, tools/build.py --web).
   const MUSIC_FILES = "audio/";
@@ -1206,7 +1223,7 @@ body.clean-view .crt{display:none;}
       comp.threshold.value = -14;
       comp.ratio.value = 4;
       this.master.connect(comp);
-      comp.connect(c.destination);
+      this.comp = comp;   // connected to the speakers by buildSpeakers() (file 43)
 
       this.sfx = c.createGain();
       this.sfx.gain.value = settings.sfx ? 1 : 0;
@@ -1258,9 +1275,10 @@ body.clean-view .crt{display:none;}
       const layer=(type,hz,q)=>{const f=c.createBiquadFilter(),g=c.createGain();f.type=type;f.frequency.value=hz;f.Q.value=q;g.gain.value=0;n.connect(f);f.connect(g);g.connect(this.acousticBus);return {f,g};};
       this.acousticLayers={rain:layer('highpass',2700,.45),wetHiss:layer('bandpass',1450,.72),bridge:layer('lowpass',100,.8),coast:layer('lowpass',340,.65),rural:layer('bandpass',460,.8),wiper:layer('bandpass',820,1.1)};
       // Three reusable nearby-traffic voices with stereo positioning and Doppler shift.
-      this.passVoices=Array.from({length:3},()=>{const osc=c.createOscillator(),filter=c.createBiquadFilter(),gain=c.createGain(),noise=c.createBiquadFilter(),hiss=c.createGain(),pan=c.createStereoPanner?c.createStereoPanner():c.createGain();osc.type='triangle';osc.frequency.value=60;filter.type='lowpass';filter.frequency.value=650;gain.gain.value=hiss.gain.value=0;noise.type='bandpass';noise.frequency.value=1400;noise.Q.value=.6;osc.connect(filter);filter.connect(gain);gain.connect(pan);n.connect(noise);noise.connect(hiss);hiss.connect(pan);pan.connect(this.acousticBus);osc.start();return {osc,filter,gain,hiss,pan,car:null};});
+      this.passVoices=Array.from({length:3},()=>{const osc=c.createOscillator(),filter=c.createBiquadFilter(),gain=c.createGain(),noise=c.createBiquadFilter(),hiss=c.createGain(),pan=c.createStereoPanner?c.createStereoPanner():c.createGain();osc.type='triangle';osc.frequency.value=60;filter.type='lowpass';filter.frequency.value=650;gain.gain.value=hiss.gain.value=0;noise.type='bandpass';noise.frequency.value=1400;noise.Q.value=.6;osc.connect(filter);filter.connect(gain);const mono=c.createGain(),send=c.createGain();gain.connect(mono);n.connect(noise);noise.connect(hiss);hiss.connect(mono);mono.connect(pan);pan.connect(send);send.connect(this.acousticBus);osc.start();return {osc,filter,gain,hiss,pan,mono,send,car:null};});
       const real=new Float32Array([0,1,.18,.34,.10,.14,.045,.065]),imag=new Float32Array(real.length);this.eng1.setPeriodicWave(c.createPeriodicWave(real,imag));this.eng2.type='triangle';
       this.acousticAt=-1;this.acousticProfile=null;
+      this.buildSpeakers();
     }
 
     now() { return this.ctx ? this.ctx.currentTime : 0; }
@@ -1313,7 +1331,7 @@ body.clean-view .crt{display:none;}
       // Retain voice assignments for vehicles that remain close, avoiding tone jumps.
       const picked=new Set(ranked.map(o=>o.car));for(const v of this.passVoices)if(!picked.has(v.car))v.car=null;
       for(const o of ranked){let v=this.passVoices.find(v=>v.car===o.car)||this.passVoices.find(v=>!v.car);if(v)v.car=o.car;}
-      for(const v of this.passVoices){const item=ranked.find(o=>o.car===v.car),p=item?.p;if(!p){v.gain.gain.setTargetAtTime(0,t,.12);v.hiss.gain.setTargetAtTime(0,t,.12);continue;}v.osc.frequency.setTargetAtTime(p.hz,t,.10);v.filter.frequency.setTargetAtTime(p.cut,t,.14);v.gain.gain.setTargetAtTime(p.gain,t,.09);v.hiss.gain.setTargetAtTime(p.hiss,t,.1);if(v.pan.pan)v.pan.pan.setTargetAtTime(p.pan,t,.09);}
+      for(const v of this.passVoices){const item=ranked.find(o=>o.car===v.car),p=item?.p;if(!p){v.gain.gain.setTargetAtTime(0,t,.12);v.hiss.gain.setTargetAtTime(0,t,.12);continue;}v.osc.frequency.setTargetAtTime(p.hz,t,.10);v.filter.frequency.setTargetAtTime(p.cut,t,.14);v.gain.gain.setTargetAtTime(p.gain,t,.09);v.hiss.gain.setTargetAtTime(p.hiss,t,.1);if(v.pan.pan)v.pan.pan.setTargetAtTime(p.pan,t,.09);this.placePass(v,p,v.car,t);}
 
     }
 
@@ -1937,10 +1955,10 @@ body.clean-view .crt{display:none;}
   // 3. STATE MACHINE & SCREENS
   // =====================================================================
   const SCREENS = {
-    INTRO: "sIntro", BOOT: "sBoot", TITLE: "sTitle", ATTRACT: "sAttract", SCORES: "sScores", CAREER:"sCareer", HOW: "sHow", OPTIONS: "sOptions",
+    INTRO: "sIntro", BOOT: "sBoot", TITLE: "sTitle", ATTRACT: "sAttract", SCORES: "sScores", CAREER:"sCareer", HOW: "sHow", OPTIONS: "sOptions", SPEAKERS: "sSpeakers",
     BRIEF: "sBrief", OPENING:"sCinema", CEREMONY:"sCinema", RADIO:"sRadio", PLAY: "sPlay", FINISH: "sPlay", PAUSE: "sPause", PIT: "sPit", ENDING: "sEnding", CREDITS: "sCredits"
   };
-  const TITLE_WORLD = ["TITLE", "SCORES", "HOW", "CREDITS", "BRIEF", "CAREER", "OPTIONS"];
+  const TITLE_WORLD = ["TITLE", "SCORES", "HOW", "CREDITS", "BRIEF", "CAREER", "OPTIONS", "SPEAKERS"];
   let state = "INTRO", stateT = 0, idle = 0, clock = 0;
   let scoresAuto = false, newScoreIdx = -1, creditsPacificSF=true;
   const pauseFrame=document.createElement('canvas');
@@ -1968,6 +1986,7 @@ body.clean-view .crt{display:none;}
     if (TITLE_WORLD.includes(next) && world.mode !== "title") resetWorld("title");
     audio.scene(next);
     if (next === "PAUSE") renderUSMap($("pauseMap"));
+    if (next === "OPTIONS" || next === "SPEAKERS") refreshSpeakers();
     if (next === "TITLE") { setTourMode(selectedMode);refreshMode(); $("tHi").textContent = pad6(hiScore()); scoresAuto = false; const d=readTour(),f=readFinish();$("bContinue").style.display=d||f?"inline-block":"none";$("bContinue").textContent=f?"CLAIM FINISH":"CONTINUE TOUR";$("tSave").textContent=f?"FINISH RESULT RECOVERABLE":d?`SAVED • ${TOUR[d.sector][d.route[d.sector]].name} • ${d.cleared}/${d.tourMode==="grand"?144:72} GATES • ${timeLabel(d.elapsed)}`:"";const medal=store.get("vector1992_endurance_lastfinish",null);$("tMedal").textContent=medal?modeName(medal.tourMode)+" FINISHER • "+medal.rank+" RANK • "+timeLabel(medal.elapsed):"RACE THE INVITATIONAL • ATLANTIC TO PACIFIC"; }
     if (next === "ATTRACT") $("aHi").textContent = pad6(hiScore());
     if (next === "SCORES") renderScores();
@@ -2076,6 +2095,7 @@ body.clean-view .crt{display:none;}
     if (e.key === "Escape" || e.key === "p" || e.key === "P") {
       if(state==="RADIO"&&e.key==="Escape")closeRadio();
       else if((state==="BRIEF"||state==="OPTIONS")&&e.key==="Escape")go("TITLE");
+      else if(state==="SPEAKERS"&&e.key==="Escape")go("OPTIONS");
       else if((state==="OPENING"||state==="CEREMONY")&&e.key==="Escape")skipCinema();
       else if (state === "PLAY") pauseGame();
       else if (state === "PAUSE") resumeGame();
@@ -2090,6 +2110,7 @@ body.clean-view .crt{display:none;}
       else if (state === "ENDING") { audio.ui(); beginRun(); }
       else if (state === "PAUSE") resumeGame();
       else if (state === "SCORES" || state === "CREDITS" || state === "OPTIONS") { audio.back(); go("TITLE"); }
+      else if (state === "SPEAKERS") { audio.back(); go("OPTIONS"); }
     }
   });
   window.addEventListener("keyup", (e) => { const k = KEYMAP[e.key]; if (k) kb[k] = false; });
@@ -8707,7 +8728,7 @@ body.clean-view .crt{display:none;}
     function descriptor(){
       let kind,info={sf:true},t=0,variant='';
       switch(state){
-        case 'TITLE':case 'OPTIONS':kind=selectedMode==='grand'?'grandLaunch':'launch';break;
+        case 'TITLE':case 'OPTIONS':case 'SPEAKERS':kind=selectedMode==='grand'?'grandLaunch':'launch';break;
         case 'BOOT':kind='boot';break;case 'BRIEF':kind='ops';break;case 'RADIO':kind='radio';break;
         case 'CAREER':kind='career';break;case 'SCORES':kind='records';break;case 'HOW':kind='how';break;
         case 'PIT':kind='service';break;
@@ -9230,6 +9251,11 @@ body.clean-view .crt{display:none;}
   on("bCredits", () => go("CREDITS"));
   on("bOptions", () => go("OPTIONS"));
   on("bOptionsBack", () => go("TITLE"), "back");
+  on("bSpeakers", () => go("SPEAKERS"));
+  on("spkBack", () => go("OPTIONS"), "back");
+  on("spkSwap", () => { audio.setSwapLR(!settings.swapLR); refreshSpeakers(); });
+  on("spkTest", testSpeakersUI);
+  on("bMusicQ", () => { settings.hq = settings.hq === false; saveSettings(); refreshSpeakers(); });
   on("bHowGo", beginRun);
   on("bHowBack", () => go("TITLE"), "back");
   on("bScoresBack", () => go("TITLE"), "back");
@@ -9744,6 +9770,9 @@ body.clean-view .crt{display:none;}
   const SONG_OVERLAP = .8;     // a race song starts this long before the previous one has faded out
   const STING_LEVEL = .65;     // stingers sit under the music, as accents
   const HARD_FADE = 3;         // seconds of crossfade out of a song that ends abruptly
+  // Lossless FLAC pieces on the website when the browser plays FLAC (and MUSIC: LOSSLESS is on);
+  // otherwise, and in the single offline file, the AAC copies.
+  const FLAC_OK = (() => { try { return !!new Audio().canPlayType("audio/flac"); } catch (_) { return false; } })();
   function decodeAudio(ctx, data) {   // old Safari only has the callback form of decodeAudioData
     return new Promise((ok, no) => { const p = ctx.decodeAudioData(data, ok, no); if (p && p.then) p.then(ok, no); });
   }
@@ -9800,6 +9829,8 @@ body.clean-view .crt{display:none;}
         if (!this.sources.size && (this.stopped || this.endAt)) this.release();
       };
       this.at = at + dur; this.join = xf; this.pos = jump ? m.loopStart : end;
+      st.prefetchBytes(this.id, Math.floor(this.pos / L + 1e-6));
+      if (this.onPiece) this.onPiece(k);
       if (last) { this.endAt = at + dur; if (this.onEnd) this.onEnd(this); }
       return true;
     }
@@ -9820,6 +9851,8 @@ body.clean-view .crt{display:none;}
     constructor(a) {
       this.a = a; this.ctx = a.ctx; this.out = a.music;
       this.cache = new Map(); this.bytes = 0; this.voices = new Set();
+      this.fetched = new Map();   // compressed pieces fetched ahead of time: key -> Promise<ArrayBuffer>
+      this.noFlac = false;
       setInterval(() => { for (const v of this.voices) v.fill(); }, 250);
     }
     // Start a track at audio time `at` (as soon as possible if omitted) from position `from` seconds.
@@ -9829,12 +9862,27 @@ body.clean-view .crt{display:none;}
       this.voices.add(v); v.fill();
       return v;
     }
-    async fetchPiece(id, k) {
-      if (MUSIC_FILES) { const r = await fetch(MUSIC_FILES + id + "/" + k + ".m4a"); if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }
+    ext() { return MUSIC_FILES && FLAC_OK && !this.noFlac && settings.hq !== false ? "flac" : "m4a"; }
+    async fetchPiece(id, k, ext) {
+      if (MUSIC_FILES) {
+        const key = id + "/" + k + "." + ext, early = this.fetched.get(key);
+        if (early) { this.fetched.delete(key); try { return await early; } catch (_) {} }
+        const r = await fetch(MUSIC_FILES + key); if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer();
+      }
       await musicDocReady;
       const el = document.getElementById("music-" + id + "-" + k);
       if (!el) throw new Error("missing music data");
       return base64Bytes(el.textContent.trim()).buffer;
+    }
+    // Start downloading a piece well before it is needed (a lossless piece is about 3.5 MB), without decoding it.
+    prefetchBytes(id, k) {
+      if (!MUSIC_FILES || !MUSIC[id] || k >= MUSIC[id].frames.length || this.a.failed[id] || this.cache.has(id + "/" + k)) return;
+      const key = id + "/" + k + "." + this.ext();
+      if (this.fetched.has(key)) return;
+      const p = fetch(MUSIC_FILES + key).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); });
+      p.catch(() => this.fetched.delete(key));
+      this.fetched.set(key, p);
+      while (this.fetched.size > 6) this.fetched.delete(this.fetched.keys().next().value);
     }
     // A cache entry for piece k of a track: {p: Promise<{buf, off} | null>, users, last, size, pin}.
     piece(id, k) {
@@ -9845,7 +9893,9 @@ body.clean-view .crt{display:none;}
         this.cache.set(key, e);
         e.p = (async () => {
           try {
-            const buf = await decodeAudio(this.ctx, await this.fetchPiece(id, k));
+            let buf;
+            try { const ext = this.ext(); buf = await decodeAudio(this.ctx, await this.fetchPiece(id, k, ext)); }
+            catch (err) { if (this.ext() !== "flac") throw err; this.noFlac = true; console.warn("FLAC unavailable; using AAC", err); buf = await decodeAudio(this.ctx, await this.fetchPiece(id, k, "m4a")); }
             // Browsers that ignore the file's edit list keep the AAC encoder's 1024-sample start padding;
             // the piece then decodes about that much longer than it was encoded. Skip it.
             const s = buf.sampleRate / 48000, pad = buf.length > (MUSIC[id].frames[k] + 600) * s ? 1024 * s : 0;
@@ -9934,10 +9984,18 @@ body.clean-view .crt{display:none;}
       while (this.openingQueue.length && !id) { const q = this.openingQueue.shift(); if (this.recorded(q)) id = q; }
       const r = this.resume; this.resume = null;
       if (!id && resume && r && this.recorded(r.id) && MUSIC[r.id].duration - r.pos > 45) { id = r.id; from = Math.max(0, r.pos - 1); }
+      const up = this.upNext; this.upNext = null;
+      if (!id && up && this.recorded(up) && up !== this.lastSong) id = up;
       if (!id) id = this.pickRaceSong();
       if (!id) { this.cur = null; this.synth(raceTrackForSector()); return; }
       if (!from) { this.played[id] = ++this.serial; this.lastSong = id; }
       const v = this.cur = this.st.play(id, { at, from, fade: from ? 1.5 : fadeIn });
+      // Choose the next song while this one plays its next-to-last piece, and start downloading it.
+      v.onPiece = k => {
+        if (this.cur !== v || this.mode !== "race" || k !== v.m.frames.length - 2) return;
+        this.upNext = this.openingQueue.find(q => this.recorded(q)) || this.pickRaceSong();
+        if (this.upNext) this.st.prefetchBytes(this.upNext, 0);
+      };
       v.onEnd = w => {
         if (this.cur !== w || this.mode !== "race") return;
         // A song that stops abruptly (hardEnd, measured by the encoder) fades out over HARD_FADE into the next.
@@ -10029,7 +10087,7 @@ body.clean-view .crt{display:none;}
     },
     // The RADIO screen. In a race a change takes effect at once; from the menus YOUR MIX plays a preview.
     setStation(sel) {
-      const prev = settings.station || "auto";
+      const prev = settings.station || "auto"; this.upNext = null;
       settings.station = sel; saveSettings();
       if (!this.ctx) return;
       const inRace = this.mode === "race";
@@ -10040,7 +10098,7 @@ body.clean-view .crt{display:none;}
     skipSong() {
       if (this.mode !== "race" || !this.ctx) return;
       if (this.localMedia && this.localFiles.length) { this.localIndex = (this.localIndex + 1) % this.localFiles.length; this.loadLocal(); return; }
-      this.openingQueue = [];
+      this.openingQueue = []; this.upNext = null;
       const old = this.cur; this.cur = null;
       if (old) old.stop(1);
       this.nextSong(this.now() + .6);
@@ -10364,6 +10422,142 @@ body.clean-view .crt{display:none;}
       }
     }
     ctx.restore();
+  }
+  // ─────────────────────────────────────────────────────────────────────
+  // 43-speakers.js — Speaker layouts: one phone speaker up to 5.1 surround, chosen on the SPEAKERS screen.
+  // ─────────────────────────────────────────────────────────────────────
+  // Everything the game plays is gathered into a six-channel "bed" (L, R, C, LFE, rear L, rear R), then a
+  // fixed 6 x 6 matrix of gains maps the bed onto the speakers the player has:
+  //   * the stereo mix (music and sound effects, after the master compressor) feeds L and R;
+  //   * with a centre speaker, the centre carries part of the front mix, so the car and the music sit in front;
+  //   * with rear speakers, the rears carry the music's ambience and the rain and wind (delayed, softened),
+  //     and passing traffic is placed around you: a car you overtake sweeps from the front to the rear;
+  //   * with a subwoofer, it carries the low end of the front mix;
+  //   * one speaker gets a mono mix; two phone speakers get a slightly wider mix; both are high-passed so
+  //     small speakers do not distort.
+  // SWAP LEFT / RIGHT exchanges the sides (useful on a phone in rotation lock, where the speakers may be
+  // mapped the wrong way round). TEST SPEAKERS plays a burst from each speaker in turn.
+  const SPEAKER_LAYOUTS = {
+    mono:     { name: "ONE SPEAKER", sub: "A phone's single speaker", need: 1, out: 2 },
+    phone:    { name: "TWO PHONE SPEAKERS", sub: "Left and right on a phone held sideways", need: 2, out: 2 },
+    stereo:   { name: "HEADPHONES OR STEREO", sub: "Left and right", need: 2, out: 2 },
+    lrc:      { name: "LEFT · CENTER · RIGHT", sub: "Three speakers (3.0)", need: 3, out: 3, c: true },
+    quad:     { name: "FOUR SPEAKERS", sub: "Front left and right, rear left and right", need: 4, out: 4, rear: true },
+    surround: { name: "5.1 SURROUND", sub: "Front left, center, front right, rear left, rear right, subwoofer", need: 6, out: 6, c: true, rear: true, lfe: true },
+  };
+  const SPEAKER_ORDER = ["mono", "phone", "stereo", "lrc", "quad", "surround"];
+  // Bed channels: 0 L, 1 R, 2 C, 3 LFE, 4 rear L, 5 rear R (the Web Audio 5.1 order).
+  // For each output channel of a layout: the bed channels feeding it, with gains.
+  function speakerMap(id, swap) {
+    const L = swap ? 1 : 0, R = swap ? 0 : 1, SL = swap ? 5 : 4, SR = swap ? 4 : 5;
+    switch (id) {
+      case "mono": return [[[0, .5], [1, .5]], [[0, .5], [1, .5]]];
+      case "phone": return [[[L, 1.15], [R, -.15]], [[R, 1.15], [L, -.15]]];
+      case "stereo": return [[[L, 1]], [[R, 1]]];
+      case "lrc": return [[[L, 1]], [[R, 1]], [[2, 1]]];
+      case "quad": return [[[L, 1]], [[R, 1]], [[SL, 1]], [[SR, 1]]];
+      default: return [[[L, 1]], [[R, 1]], [[2, 1]], [[3, 1]], [[SL, 1]], [[SR, 1]]];
+    }
+  }
+  const SPEAKER_TEST = { mono: [[0, "SPEAKER"]], phone: [[0, "LEFT"], [1, "RIGHT"]], stereo: [[0, "LEFT"], [1, "RIGHT"]],
+    lrc: [[0, "LEFT"], [2, "CENTER"], [1, "RIGHT"]], quad: [[0, "FRONT LEFT"], [1, "FRONT RIGHT"], [5, "REAR RIGHT"], [4, "REAR LEFT"]],
+    surround: [[0, "FRONT LEFT"], [2, "CENTER"], [1, "FRONT RIGHT"], [5, "REAR RIGHT"], [4, "REAR LEFT"], [3, "SUBWOOFER"]] };
+
+  Object.assign(RetroAudio.prototype, {
+    // Called at the end of build(): replaces the plain compressor → speakers connection.
+    buildSpeakers() {
+      const c = this.ctx, bed = this.bed = c.createChannelMerger(6);
+      const hp = this.speakerHP = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 10; hp.Q.value = .7;
+      const sp = c.createChannelSplitter(2); this.comp.connect(hp); hp.connect(sp);
+      sp.connect(bed, 0, 0); sp.connect(bed, 1, 1);
+      this.centerG = c.createGain(); this.centerG.gain.value = 0; sp.connect(this.centerG, 0); sp.connect(this.centerG, 1); this.centerG.connect(bed, 0, 2);
+      const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 110;
+      this.lfeG = c.createGain(); this.lfeG.gain.value = 0; sp.connect(this.lfeG, 0); sp.connect(this.lfeG, 1); this.lfeG.connect(lp); lp.connect(bed, 0, 3);
+      // Rear ambience from the music, rain and wind.
+      this.ambient = c.createGain(); this.ambient.gain.value = .55;
+      const as = c.createChannelSplitter(2); this.ambient.connect(as);
+      this.rearG = [[0, .015], [1, .021]].map(([ch, sec]) => {
+        const d = c.createDelay(.1), f = c.createBiquadFilter(), g = c.createGain();
+        d.delayTime.value = sec; f.type = "lowpass"; f.frequency.value = 6500; g.gain.value = 0;
+        as.connect(d, ch); d.connect(f); f.connect(g); g.connect(bed, 0, 4 + ch); return g;
+      });
+      this.music.connect(this.ambient); this.windG.connect(this.ambient);
+      for (const k of ["rain", "wetHiss", "rural", "coast"]) this.acousticLayers[k].g.connect(this.ambient);
+      // Passing traffic: front left, front right, rear left, rear right sends.
+      for (const v of this.passVoices) v.sur = [0, 1, 4, 5].map(ch => { const g = c.createGain(); g.gain.value = 0; v.mono.connect(g); g.connect(bed, 0, ch); return g; });
+      // The matrix from bed to speakers.
+      const split = c.createChannelSplitter(6), out = c.createChannelMerger(6); bed.connect(split);
+      this.matrix = Array.from({ length: 6 }, (_, o) => Array.from({ length: 6 }, (_, i) => { const g = c.createGain(); g.gain.value = 0; split.connect(g, i); g.connect(out, 0, o); return g; }));
+      out.connect(c.destination);
+      this.setSpeakers(settings.speakers, true);
+    },
+    maxChannels() { return this.ctx ? Math.max(2, this.ctx.destination.maxChannelCount || 2) : 2; },
+    speakerAvailable(id) { return SPEAKER_LAYOUTS[id].need <= this.maxChannels(); },
+    setSpeakers(id, quiet = false) {
+      if (!SPEAKER_LAYOUTS[id]) id = "stereo";
+      settings.speakers = id; if (!quiet) saveSettings();
+      if (!this.matrix) return;
+      if (!this.speakerAvailable(id)) id = "stereo";      // the choice is kept for a device that has the speakers
+      const L = SPEAKER_LAYOUTS[id], max = this.maxChannels(), n = Math.min(max, id === "lrc" && max >= 6 ? 6 : L.out), t = this.now(), d = this.ctx.destination;
+      try { d.channelCount = n; d.channelCountMode = "explicit"; d.channelInterpretation = "discrete"; } catch (_) {}
+      for (const row of this.matrix) for (const g of row) g.gain.setValueAtTime(0, t);
+      speakerMap(id, !!settings.swapLR).forEach((row, o) => row.forEach(([i, g]) => this.matrix[o][i].gain.setValueAtTime(g, t)));
+      this.centerG.gain.setValueAtTime(L.c ? .3 : 0, t);
+      this.lfeG.gain.setValueAtTime(L.lfe ? .5 : 0, t);
+      for (const g of this.rearG) g.gain.setValueAtTime(L.rear ? .5 : 0, t);
+      this.speakerHP.frequency.setValueAtTime(id === "mono" || id === "phone" ? 140 : 10, t);
+      this.surroundPass = !!L.rear;
+      for (const v of this.passVoices) { v.send.gain.setValueAtTime(L.rear ? 0 : 1, t); if (!L.rear) for (const g of v.sur) g.gain.setValueAtTime(0, t); }
+      this.speakerLayout = id;
+    },
+    setSwapLR(on) { settings.swapLR = !!on; saveSettings(); this.setSpeakers(settings.speakers, true); },
+    // Place a passing car around the listener: in front while ahead, sweeping to the rear as you pass it.
+    placePass(v, p, car, t) {
+      if (!this.surroundPass || !v.sur) return;
+      const fb = clamp(car.z / 14, -1, 1), front = Math.sqrt((1 + fb) / 2), rear = Math.sqrt((1 - fb) / 2), x = (p.pan + 1) / 2, l = Math.sqrt(1 - x), r = Math.sqrt(x);
+      [front * l, front * r, rear * l, rear * r].forEach((g, i) => v.sur[i].gain.setTargetAtTime(g, t, .08));
+    },
+    // A short burst from each speaker in turn; onStep(label) is told which one is playing (null at the end).
+    testSpeakers(onStep) {
+      if (!this.bed) return;
+      const c = this.ctx, seq = SPEAKER_TEST[this.speakerLayout] || SPEAKER_TEST.stereo, t0 = this.now() + .15, gap = 1.15;
+      this.setDuck(.15);
+      seq.forEach(([ch, label], k) => {
+        const t = t0 + k * gap;
+        if (ch === 3) {
+          const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 45;
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.6, t + .05); g.gain.setValueAtTime(.6, t + .7); g.gain.linearRampToValueAtTime(0, t + .85);
+          o.connect(g); g.connect(this.bed, 0, ch); o.start(t); o.stop(t + .9);
+        } else for (let j = 0; j < 3; j++) {
+          const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), tj = t + j * .24;
+          s.buffer = this.noiseBuf; f.type = "bandpass"; f.frequency.value = 1600; f.Q.value = .7;
+          g.gain.setValueAtTime(0, tj); g.gain.linearRampToValueAtTime(.5, tj + .01); g.gain.exponentialRampToValueAtTime(.001, tj + .2);
+          s.connect(f); f.connect(g); g.connect(this.bed, 0, ch); s.start(tj, j * .3); s.stop(tj + .22);
+        }
+        setTimeout(() => onStep && onStep(label), Math.max(0, (t - this.now()) * 1000));
+      });
+      setTimeout(() => { this.setDuck(1); onStep && onStep(null); }, (t0 + seq.length * gap - this.now()) * 1000);
+    },
+  });
+
+  // ---- The SPEAKERS screen ----
+  function refreshSpeakers() {
+    const grid = $("spkGrid"); if (!grid) return;
+    const max = audio.maxChannels(), cur = settings.speakers || "stereo";
+    grid.innerHTML = SPEAKER_ORDER.map(id => {
+      const L = SPEAKER_LAYOUTS[id], ok = audio.ctx ? audio.speakerAvailable(id) : L.need <= 2;
+      return `<button class="btn spk${id === cur ? " selected" : ""}" data-speakers="${id}"${ok ? "" : " disabled"}><b>${L.name}</b><small>${ok ? L.sub : "Needs a device with " + L.need + " channels"}</small></button>`;
+    }).join("");
+    grid.querySelectorAll("[data-speakers]").forEach(b => b.addEventListener("click", () => { audio.unlock(); audio.setSpeakers(b.dataset.speakers); audio.ui(); refreshSpeakers(); }));
+    $("spkInfo").textContent = audio.ctx ? `THIS DEVICE HAS ${max} OUTPUT CHANNEL${max === 1 ? "" : "S"}.` + (max < 6 ? " SURROUND NEEDS A 5.1 SYSTEM (HDMI, OPTICAL OR USB)." : "") : "";
+    $("spkSwap").textContent = "SWAP LEFT / RIGHT: " + (settings.swapLR ? "ON" : "OFF");
+    const b = $("bSpeakers"); if (b) b.textContent = "SPEAKERS: " + SPEAKER_LAYOUTS[cur].name;
+    const q = $("bMusicQ"); if (q) q.textContent = "MUSIC: " + (settings.hq === false ? "DATA SAVER" : "LOSSLESS");
+  }
+  function testSpeakersUI() {
+    const now = $("spkNow"), btn = $("spkTest"); if (btn.disabled) return;
+    audio.unlock(); btn.disabled = true;
+    audio.testSpeakers(label => { now.textContent = label ? "▶ " + label : ""; now.classList.toggle("on", !!label); if (!label) btn.disabled = false; });
   }
 })();
 </script>
