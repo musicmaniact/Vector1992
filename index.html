@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#000000" />
-<title>VECTOR 1992 — Route Master 207</title>
+<title>VECTOR 1992 — Route Master 208</title>
 <link rel="icon" href="data:,">
 <style>
   :root {
@@ -711,6 +711,25 @@ body.clean-view .crt{display:none;}
 /* Song title shown for a few seconds when a race song starts (40-soundtrack.js) */
 #sPlay .hud .pill#hSong{display:none;color:#ffce78}
 #sPlay .hud .pill#hSong.on{display:block}
+
+/* Route map (41-route-map.js): pause screen and pit stop. In the pit it gives way to the garage while the crew works. */
+#pauseMap,#sPit #tourMap{position:absolute;left:2%;top:50%;transform:translateY(-50%);width:49%;height:auto;max-height:84%;max-width:none;
+  background:#04101ae6;border:1px solid #2f7d7d;border-radius:6px;box-shadow:0 0 24px #0ff2;z-index:3;font-family:inherit;transition:opacity .45s}
+#sPit #tourMap{top:auto;bottom:3%;transform:none;max-height:72%}
+#sPit.working #tourMap{opacity:0;pointer-events:none}
+/* Highway sign for places along the road */
+#placeSign{position:absolute;left:50%;top:24%;transform:translateX(-50%) scale(.92);z-index:4;pointer-events:none;opacity:0;transition:opacity .5s,transform .5s;
+  background:#0d6b45;color:#f2fff7;border:2px solid #e8f7ee;outline:2px solid #0d6b45;border-radius:7px;padding:4px 16px 6px;text-align:center;
+  font-weight:700;letter-spacing:1.5px;box-shadow:0 4px 14px #0008;white-space:nowrap}
+#placeSign small{display:block;font-size:clamp(8px,1.1vw,11px);font-size:clamp(8px,1.1cqw,11px);opacity:.85}
+#placeSign b{display:block;font-size:clamp(13px,2.2vw,22px);font-size:clamp(13px,2.2cqw,22px)}
+#placeSign.on{opacity:.96;transform:translateX(-50%) scale(1)}
+
+/* Options screen (from the title) */
+#sOptions .panel{width:min(92%,560px);margin:auto}
+#sOptions .optGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+#sOptions .optGrid #bFull{grid-column:1 / -1}
+#sTitle .launch-links,#sTitle .launch-links:where(*){grid-template-columns:repeat(3,minmax(0,1fr))!important}
 </style>
 </head>
 <body>
@@ -756,11 +775,7 @@ body.clean-view .crt{display:none;}
 <section id="sTitle" class="screen interactive">
   <div class="row">
     <div class="pill">HI-SCORE <strong id="tHi">000000</strong></div>
-    <div style="display:flex;gap:8px;">
-      <button class="btn icon" data-toggle="music">MUSIC</button>
-      <button class="btn icon" data-toggle="sfx">SFX</button>
-      <button class="btn icon" id="bQuality" aria-label="Rendering quality">AUTO</button><button class="btn icon" id="bView" aria-label="Toggle CRT effects">CRT</button><button class="btn icon" id="bFull">FULL SCREEN</button>
-    </div>
+
   </div>
   <div class="launch-layout">
     <div class="launch-art"><div class="hero-stage" aria-hidden="true"><canvas id="titleHero" width="760" height="320"></canvas></div><div class="launch-caption">ENTRY 08 • NEW YORK DEPARTURE • OCTOBER 1992</div></div>
@@ -770,7 +785,7 @@ body.clean-view .crt{display:none;}
       <div class="small tagline" id="tModeInfo"></div>
       <div class="launch-actions"><button class="btn primary" id="bStart">START THE RUN</button><button class="btn" id="bContinue" style="display:none">CONTINUE TOUR</button></div>
       <div class="tour-save" id="tSave"></div><div class="small amber" id="tMedal"></div>
-      <div class="launch-links"><button class="btn ghost" id="bHow">HOW TO PLAY</button><button class="btn ghost" id="bScores">HIGH SCORES</button><button class="btn ghost" id="bRadio">RADIO</button><button class="btn ghost" id="bCredits">CREDITS</button></div>
+      <div class="launch-links"><button class="btn ghost" id="bScores">HIGH SCORES</button><button class="btn ghost" id="bRadio">RADIO</button><button class="btn ghost" id="bOptions">OPTIONS</button></div>
     </div>
   </div>
   <div class="row small">
@@ -795,6 +810,10 @@ body.clean-view .crt{display:none;}
 </section>
 
 <!-- HIGH SCORES -->
+<section id="sOptions" class="screen interactive"><div class="panel"><div class="tag">VECTOR 1992 // SETUP</div><h2>OPTIONS</h2>
+  <div class="optGrid"><button class="btn" data-toggle="music">MUSIC</button><button class="btn" data-toggle="sfx">SFX</button><button class="btn" id="bQuality" aria-label="Rendering quality">AUTO</button><button class="btn" id="bView" aria-label="Toggle CRT effects">CRT</button><button class="btn" id="bFull">FULL SCREEN</button></div>
+  <div class="linkrow"><button class="btn ghost" id="bHow">HOW TO PLAY</button><button class="btn ghost" id="bCredits">CREDITS</button></div>
+  <button class="btn primary" id="bOptionsBack">BACK</button></div></section>
 <section id="sScores" class="screen interactive">
   <div class="panel" style="max-width:540px;">
     <div class="tag">MALARKY ARCHIVE // 1992</div>
@@ -827,6 +846,7 @@ body.clean-view .crt{display:none;}
 
 <!-- GAMEPLAY HUD -->
 <section id="sPlay" class="screen">
+  <div id="placeSign" aria-live="polite"></div>
   <div class="hud">
     <div class="hud-left">
       <div class="pill">SCORE <strong id="hScore">000000</strong></div>
@@ -866,6 +886,7 @@ body.clean-view .crt{display:none;}
 
 <!-- PAUSE -->
 <section id="sPause" class="screen interactive">
+  <svg id="pauseMap" viewBox="0 0 900 490" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Route map of the United States"></svg>
   <div class="panel" style="max-width:480px;">
     <h2>PAUSED</h2>
     <div class="small">RACE FROZEN // SECTOR ACTIVE</div><div class="small" id="pauseReport">CHECKPOINT SAVED</div><div class="small" id="pauseRace"></div><button class="btn ghost" id="pauseRadio">RADIO / SOUNDTRACK</button><button class="btn ghost" id="pauseQuality">QUALITY: AUTO</button>
@@ -883,14 +904,14 @@ body.clean-view .crt{display:none;}
 
 <!-- CHECKPOINT / SERVICE AREA -->
 <section id="sPit" class="screen interactive">
+ <svg id="tourMap" viewBox="0 0 900 490" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Route map of the United States"></svg>
  <div class="panel">
   <div class="tag" id="pitTag">CHECKPOINT</div><h2 id="pitCity">SERVICE AREA</h2>
   <div class="pitLayout">
-   <div><div id="pitSceneWrap"><div id="pitScene" role="img" aria-label="Three-dimensional service bay"></div><div id="pitGarageName"></div></div>
-   <svg id="tourMap" viewBox="0 0 900 125" role="img" aria-label="Schematic coast to coast route"></svg></div>
+   <div><div id="pitSceneWrap"><div id="pitScene" role="img" aria-label="Three-dimensional service bay"></div><div id="pitGarageName"></div></div></div>
    <div class="pitControls">
     <div id="pitStatus"></div><div class="small" id="pitReport"></div><div class="small" id="pitRace" style="color:#ffb5e8"></div><button class="btn ghost pitStandingsToggle" id="pitStandingsToggle" aria-expanded="false">VIEW ALL 8 SPLITS</button><div class="pitStandings" id="pitStandings" hidden></div>
-    <div class="pitRow"><button class="pitChoice" id="pitExpress">EXPRESS<small>No repair / 0s</small></button><button class="pitChoice selected" id="pitQuick">QUICK<small>+18 hull / 4s</small></button><button class="pitChoice" id="pitFull">FULL<small>100% hull / 12s</small></button></div>
+    <div class="pitRow"><button class="pitChoice" id="pitExpress">EXPRESS<small>No repair / 0s</small></button><button class="pitChoice selected" id="pitQuick">QUICK<small>+18 body / 4s</small></button><button class="pitChoice" id="pitFull">FULL<small>100% body / 12s</small></button></div>
     <div id="pitPhase" aria-live="polite">Select service and next destination.</div><div id="pitRepairBar"><div id="pitRepairFill"></div></div>
     <div class="small">CHOOSE YOUR NEXT DESTINATION</div><div class="pitRow"><button class="pitChoice" id="pitNorth"></button><button class="pitChoice" id="pitSouth"></button></div>
     <button class="btn ghost" id="pitSkipService">SKIP ANIMATION / DEPART</button>
@@ -921,7 +942,7 @@ body.clean-view .crt{display:none;}
       <div class="stat"><div class="k">CLEAN PASSES</div><div class="v" id="eLocks">0</div></div>
       <div class="stat"><div class="k">TOP SPEED</div><div class="v" id="eSpeed">0</div></div>
       <div class="stat"><div class="k">TIME BONUS</div><div class="v" id="eTimeB">0</div></div>
-      <div class="stat"><div class="k">HULL BONUS</div><div class="v" id="eHullB">0</div></div>
+      <div class="stat"><div class="k">BODY BONUS</div><div class="v" id="eHullB">0</div></div>
       <div class="stat"><div class="k">CLOSE SHAVES</div><div class="v" id="eShaves">0</div></div><div class="stat"><div class="k">BEST CHAIN</div><div class="v" id="eChain">0</div></div><div class="stat"><div class="k">DRIVE TIME</div><div class="v" id="eElapsed">0</div></div><div class="stat"><div class="k">COLLISIONS</div><div class="v" id="eHits">0</div></div>
     </div>
     <div id="victoryCard"><div id="victoryMode"></div><div class="awardLine" id="victoryAward"></div><div id="victoryDetail"></div></div><div id="finishRoute"></div><div class="small" id="endSaveStatus"></div>
@@ -1036,7 +1057,7 @@ body.clean-view .crt{display:none;}
   // The synthesized TRACKS below are only a fallback for browsers that cannot play AAC.
   // ─────────────────────────────────────────────────────────────────────
   // id -> {name, kind: "loop" | "song" | "cue", duration, loopStart?, loopEnd?}. Station ids match the radio buttons.
-  const MUSIC = {"title":{"name":"Title Screen","kind":"loop","duration":84.7465,"step":1440000,"frames":[1444800,1444800,1187832],"loopStart":2.392,"loopEnd":84.4965},"pitStop":{"name":"Pit Stop","kind":"loop","duration":144.9272,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1196505],"loopStart":7.8043,"loopEnd":144.6772},"results":{"name":"Results","kind":"loop","duration":166.1687,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,776097],"loopStart":7.545,"loopEnd":165.9187},"credits":{"name":"Victory Drive","kind":"song","duration":196.32,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,783360]},"opening":{"name":"Track 01","kind":"song","duration":188.4,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,403200]},"newKnight":{"name":"New Knight","kind":"song","duration":228.0,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,864000],"region":"east"},"drive":{"name":"Brooklyn Overdrive","kind":"song","duration":243.6949,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,177356],"region":"east"},"driveNight":{"name":"Midnight Stretch","kind":"song","duration":358.2349,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1355274],"region":"night"},"driveDesert":{"name":"Badlands","kind":"song","duration":358.0425,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1346040],"region":"desert"},"driveCoast":{"name":"Pacific","kind":"song","duration":358.0581,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1346790],"region":"coast"},"finish":{"name":"Finish Line","kind":"cue","duration":28.0,"step":1440000,"frames":[1344000]},"gameover":{"name":"Game Over","kind":"cue","duration":8.7132,"step":1440000,"frames":[418235]},"stingGo":{"name":"Stinger: green light","kind":"cue","duration":2.2,"step":1440000,"frames":[105600]},"stingArrive":{"name":"Stinger: pit arrival","kind":"cue","duration":3.6,"step":1440000,"frames":[172800]},"stingRecord":{"name":"Stinger: new record","kind":"cue","duration":2.4,"step":1440000,"frames":[115200]}};
+  const MUSIC = {"title":{"name":"Title Screen","kind":"loop","duration":84.7465,"step":1440000,"frames":[1444800,1444800,1187832],"loopStart":2.392,"loopEnd":84.4965},"pitStop":{"name":"Pit Stop","kind":"loop","duration":144.9272,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1196505],"loopStart":7.8043,"loopEnd":144.6772},"results":{"name":"Results","kind":"loop","duration":166.1687,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,776097],"loopStart":7.545,"loopEnd":165.9187},"credits":{"name":"Victory Drive","kind":"song","duration":196.32,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,783360]},"opening":{"name":"Track 01","kind":"song","duration":188.4,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,403200],"hardEnd":true},"newKnight":{"name":"New Knight","kind":"song","duration":228.0,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,864000],"region":"east","hardEnd":true},"drive":{"name":"Brooklyn Overdrive","kind":"song","duration":243.6949,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,177356],"region":"east","hardEnd":true},"driveNight":{"name":"Midnight Stretch","kind":"song","duration":358.2349,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1355274],"region":"night"},"driveDesert":{"name":"Badlands","kind":"song","duration":358.0425,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1346040],"region":"desert"},"driveCoast":{"name":"Pacific","kind":"song","duration":358.0581,"step":1440000,"frames":[1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1444800,1346790],"region":"coast"},"finish":{"name":"Finish Line","kind":"cue","duration":28.0,"step":1440000,"frames":[1344000]},"gameover":{"name":"Game Over","kind":"cue","duration":8.7132,"step":1440000,"frames":[418235]},"stingGo":{"name":"Stinger: green light","kind":"cue","duration":2.2,"step":1440000,"frames":[105600]},"stingArrive":{"name":"Stinger: pit arrival","kind":"cue","duration":3.6,"step":1440000,"frames":[172800]},"stingRecord":{"name":"Stinger: new record","kind":"cue","duration":2.4,"step":1440000,"frames":[115200]}};
   // Where the recordings come from. null: embedded AAC blocks in this file (the single-file build).
   // A path such as "audio/": separate .m4a files next to index.html (the web build, tools/build.py --web).
   const MUSIC_FILES = "audio/";
@@ -1916,10 +1937,10 @@ body.clean-view .crt{display:none;}
   // 3. STATE MACHINE & SCREENS
   // =====================================================================
   const SCREENS = {
-    INTRO: "sIntro", BOOT: "sBoot", TITLE: "sTitle", ATTRACT: "sAttract", SCORES: "sScores", CAREER:"sCareer", HOW: "sHow",
+    INTRO: "sIntro", BOOT: "sBoot", TITLE: "sTitle", ATTRACT: "sAttract", SCORES: "sScores", CAREER:"sCareer", HOW: "sHow", OPTIONS: "sOptions",
     BRIEF: "sBrief", OPENING:"sCinema", CEREMONY:"sCinema", RADIO:"sRadio", PLAY: "sPlay", FINISH: "sPlay", PAUSE: "sPause", PIT: "sPit", ENDING: "sEnding", CREDITS: "sCredits"
   };
-  const TITLE_WORLD = ["TITLE", "SCORES", "HOW", "CREDITS", "BRIEF", "CAREER"];
+  const TITLE_WORLD = ["TITLE", "SCORES", "HOW", "CREDITS", "BRIEF", "CAREER", "OPTIONS"];
   let state = "INTRO", stateT = 0, idle = 0, clock = 0;
   let scoresAuto = false, newScoreIdx = -1, creditsPacificSF=true;
   const pauseFrame=document.createElement('canvas');
@@ -1946,6 +1967,7 @@ body.clean-view .crt{display:none;}
 
     if (TITLE_WORLD.includes(next) && world.mode !== "title") resetWorld("title");
     audio.scene(next);
+    if (next === "PAUSE") renderUSMap($("pauseMap"));
     if (next === "TITLE") { setTourMode(selectedMode);refreshMode(); $("tHi").textContent = pad6(hiScore()); scoresAuto = false; const d=readTour(),f=readFinish();$("bContinue").style.display=d||f?"inline-block":"none";$("bContinue").textContent=f?"CLAIM FINISH":"CONTINUE TOUR";$("tSave").textContent=f?"FINISH RESULT RECOVERABLE":d?`SAVED • ${TOUR[d.sector][d.route[d.sector]].name} • ${d.cleared}/${d.tourMode==="grand"?144:72} GATES • ${timeLabel(d.elapsed)}`:"";const medal=store.get("vector1992_endurance_lastfinish",null);$("tMedal").textContent=medal?modeName(medal.tourMode)+" FINISHER • "+medal.rank+" RANK • "+timeLabel(medal.elapsed):"RACE THE INVITATIONAL • ATLANTIC TO PACIFIC"; }
     if (next === "ATTRACT") $("aHi").textContent = pad6(hiScore());
     if (next === "SCORES") renderScores();
@@ -2053,7 +2075,7 @@ body.clean-view .crt{display:none;}
     if (state === "INTRO") { if (!Intro.started) Intro.begin(); else if (e.key === "Enter" || e.key === "Escape" || e.key === " ") Intro.finish(true); return; }
     if (e.key === "Escape" || e.key === "p" || e.key === "P") {
       if(state==="RADIO"&&e.key==="Escape")closeRadio();
-      else if(state==="BRIEF"&&e.key==="Escape")go("TITLE");
+      else if((state==="BRIEF"||state==="OPTIONS")&&e.key==="Escape")go("TITLE");
       else if((state==="OPENING"||state==="CEREMONY")&&e.key==="Escape")skipCinema();
       else if (state === "PLAY") pauseGame();
       else if (state === "PAUSE") resumeGame();
@@ -2067,7 +2089,7 @@ body.clean-view .crt{display:none;}
       else if (state === "HOW") { audio.ui(); beginRun(); }
       else if (state === "ENDING") { audio.ui(); beginRun(); }
       else if (state === "PAUSE") resumeGame();
-      else if (state === "SCORES" || state === "CREDITS") { audio.back(); go("TITLE"); }
+      else if (state === "SCORES" || state === "CREDITS" || state === "OPTIONS") { audio.back(); go("TITLE"); }
     }
   });
   window.addEventListener("keyup", (e) => { const k = KEYMAP[e.key]; if (k) kb[k] = false; });
@@ -2087,7 +2109,7 @@ body.clean-view .crt{display:none;}
   function newWorld(mode) {
     return {
       mode, route: [0], leg:0, retries:0, cleared:0, totalBank:0, units: 0, speed: 0, carX: 0, steer: 0, camY: 1.9,
-      score: 0, hull: 100, time: START_TIME, sector: 0, maxMph: 0, serviceTime:0,
+      score: 0, hull: 100, damage: 0, time: START_TIME, sector: 0, maxMph: 0, serviceTime:0,
       passes: 0, shaves: 0, hits: 0, streak: 0, bestStreak: 0, lateral: 0, throttle: 0, handling:null, elapsed: 0, challengeWins:0, legGoal:null, formationLeg:-1,
       inv: 0, shake: 0, flash: 0, flashRGB: "24,255,216",
       countdown: 0, lastCount: 9,
@@ -2897,11 +2919,11 @@ body.clean-view .crt{display:none;}
     if(w.railCooldown<=0&&(lat>1.25||speed>24)){
       // Wall contact. A glancing scrape costs a few percent; only a hard hit (lat>5) can finish a damaged car.
       const hard=lat>5,damage=clamp(Math.round(1+lat*.55+speed*.02),1,hard?12:5);
-      w.hull=Math.max(hard?0:Math.min(w.hull,1),w.hull-damage);w.hits++;w.streak=0;w.railCooldown=hard?.65:.8;
+      const before=w.hull;w.hull=Math.max(hard?0:Math.min(w.hull,1),w.hull-damage);w.damage=(w.damage||0)+before-w.hull;w.hits++;w.streak=0;w.railCooldown=hard?.65:.8;
       w.speed*=hard?clamp(.88-lat*.025,.46,.75):.91;
       w.shake=Math.max(w.shake,hard?.85:.38);w.flash=hard?.46:.15;w.flashRGB='255,141,80';
       audio.scrape();burst(sd<0?W*.12:W*.88,H*.66,hard?17:6,AMBER,210);
-      addText('RAIL IMPACT / HULL -'+damage,0,0,AMBER,1.15,14);if(hard)addCrack(false);
+      addText('RAIL IMPACT / BODY -'+damage,0,0,AMBER,1.15,14);if(hard)addCrack(false);
     }
   }
   // Arcade-scaled vehicle dynamics. Persistent transient suspension state is not saved.
@@ -3052,10 +3074,12 @@ body.clean-view .crt{display:none;}
           w.flashRGB = "255,59,92";
           w.hits++; w.streak = 0;
           if (playing) {
+            const before = w.hull;
             w.hull = Math.max(0, w.hull - dmg);
+            w.damage = (w.damage || 0) + before - w.hull;
             audio.crash();
             burst(W / 2 + (t.x - w.carX) * 40, H * 0.68, 26, AMBER, 320);
-            addText("CRASH!  HULL -" + dmg, W / 2, H * 0.58, RED, 1.3, 18);
+            addText("CRASH!  BODY -" + dmg, W / 2, H * 0.58, RED, 1.3, 18);
             addCrack(dmg>=25);
           }
         } else if (!t.hit && !t.shaved && t.z + t.d / 2 < 0.3) {
@@ -3063,10 +3087,12 @@ body.clean-view .crt{display:none;}
           const gap = t.closestGap??Infinity;
           if (playing && !t.blockedPass && t.wasAhead && t.z < 0 && w.speed > t.speed+5) {
             w.passes++; w.streak++; w.bestStreak=Math.max(w.bestStreak,w.streak);
+            // Clean driving earns the body back: +1% per clean pass (and +2% per close shave, below).
+            const healed=w.hull<100;w.hull=Math.min(100,w.hull+1);
             const pts=100+Math.min(w.streak,10)*35;
             w.score+=pts;
             if(t.rivalId!=null){w.score+=500;addText("RIVAL PASS • "+RIVALS[t.rivalId].name+" +500",0,0,VIOLET,2.3,14);}
-            if(w.streak%5===0) addText("CLEAN CHAIN x"+w.streak, W/2,H*0.55,AMBER,1.4,16);
+            if(w.streak%5===0) addText("CLEAN CHAIN x"+w.streak+(healed?" • BODY REPAIRING":""), W/2,H*0.55,AMBER,1.4,16);
           }
           if (playing && t.wasAhead && !t.blockedPass && gap >= 0 && gap < 1.35 && w.speed > 60) {
             w.shaves++;
@@ -3074,7 +3100,8 @@ body.clean-view .crt{display:none;}
               const pts = 250 + w.sector * 50;
               w.score += pts;
               audio.whoosh();
-              addText("CLOSE SHAVE +" + pts, t.x < w.carX ? W * 0.3 : W * 0.7, H * 0.62, CYAN, 1.1, 14);
+              const healed = w.hull < 100; w.hull = Math.min(100, w.hull + 2);
+              addText("CLOSE SHAVE +" + pts + (healed ? " • BODY +2" : ""), t.x < w.carX ? W * 0.3 : W * 0.7, H * 0.62, CYAN, 1.1, 14);
             }
           }
         }
@@ -3144,13 +3171,14 @@ body.clean-view .crt{display:none;}
     const w = world;
     w.finishKind = kind;
     if(kind==="goal"){}
-    else {const d=readTour();if(d){w.retries=Math.max(w.retries,d.retries)+1;d.retries=w.retries;store.set("vector1992_endurance_save",d);}}
+    else {const d=readTour();if(d){w.retries=Math.max(w.retries,d.retries)+1;d.retries=w.retries;d.damage=Math.max(Number(d.damage)||0,w.damage||0);store.set("vector1992_endurance_save",d);}}
     w.mode = "coast";
     w.inv = 99;
     audio.stopMusic();
     if (kind === "goal") {
       w.timeBonus = Math.floor(w.totalBank)*100;
-      w.hullBonus = w.hull * 25;
+      // Body: 25 points per % left at the finish, minus 15 per % of damage taken on the whole tour (restarts included).
+      w.hullBonus = w.hull * 25 - Math.round((w.damage || 0) * 15);
       w.score += w.timeBonus + w.hullBonus + 150000*(LEGS/6) + (w.retries===0?100000*(LEGS/6):0);
       persistFinish();
       audio.finishCue(true);
@@ -7806,7 +7834,7 @@ body.clean-view .crt{display:none;}
     const alerts=w.texts.filter(t=>t.t<t.life),crash=alerts.find(t=>t.color===RED),ev=crash||w.banner||alerts[alerts.length-1];
     let msg=weatherLabel()+" / "+encounterAt(w.units+95).label,color="#97b5bc";
     if(ev){msg=ev.title||ev.text;color=ev.color||CYAN;if(ev.sub&&panelW>360&&msg.length+ev.sub.length<60)msg+=" / "+ev.sub;}
-    if(w.hull<=35){msg="SERVICE REQUIRED / HULL "+w.hull+"%";color=RED;}
+    if(w.hull<=35){msg="SERVICE REQUIRED / BODY "+w.hull+"%";color=RED;}
     if(w.time<=10&&w.mode==="play"){msg="LOW TIME / NEXT GATE";color=GOLD;}
     if(w.mode==="play"&&w.countdown>.6){msg="START IN "+Math.ceil(w.countdown-.6)+" / HOLD GAS";color=GOLD;}else if(w.mode==='play'&&w.countdown>0){msg='GREEN LIGHT / GO';color='#66ed9d';}
     ctx.fillStyle="#030d14";ctx.fillRect(left+3,y+3,panelW-6,stripH-4);ctx.fillStyle=color;ctx.fillRect(left+4,y+5,2,stripH-8);txt(msg,cx,y+stripH*.54,fs,color,"center",true,panelW-20);
@@ -7821,7 +7849,7 @@ body.clean-view .crt{display:none;}
     ctx.save();ctx.beginPath();ctx.rect(rx,ry,radarW,radarH);ctx.clip();for(const t of w.traffic){if(t.z<0||t.z>180)continue;const xx=rx+(t.x+ROAD)/(2*ROAD)*radarW,yy=ry+(1-t.z/180)*radarH;ctx.fillStyle=t.braking?RED:t.d>7?VIOLET:"#65cdbc";ctx.fillRect(xx-1.4,yy-1.8,2.8,t.d>7?4.6:2.8);}
     const px=rx+(clamp(w.carX,-ROAD,ROAD)+ROAD)/(ROAD*2)*radarW;ctx.fillStyle=WHITE;ctx.beginPath();ctx.moveTo(px,ry+radarH-6);ctx.lineTo(px-2.8,ry+radarH-1);ctx.lineTo(px+2.8,ry+radarH-1);ctx.fill();ctx.restore();
     const vx=vX-bw/2;function gauge(label,value,frac,yy,col){txt(label,vx,yy,fs*.79,"#a9c2c8","left",true,bw*.54);txt(value,vx+bw,yy,fs*.83,col,"right",true,bw*.44);for(let i=0;i<10;i++){ctx.fillStyle=i<Math.ceil(clamp(frac,0,1)*10)?col:"#182832";ctx.fillRect(vx+i*bw/10,yy+fs*.54,Math.max(.7,bw/10-1),Math.max(2,gh*.09));}}
-    gauge("HULL",w.hull+"%",w.hull/100,gy+gh*.18,w.hull<=35?RED:w.hull<=60?GOLD:"#6bd9ba");gauge("GAS",Math.round(w.throttle*100)+"%",w.throttle,gy+gh*.54,GOLD);
+    gauge("BODY",w.hull+"%",w.hull/100,gy+gh*.18,w.hull<=35?RED:w.hull<=60?GOLD:"#6bd9ba");gauge("GAS",Math.round(w.throttle*100)+"%",w.throttle,gy+gh*.54,GOLD);
     txt(w.offroad?"OFF ROAD":kb.brake?"BRAKING":weather.wet>.22?"WET ROAD":"SYSTEM OK",vX,gy+gh*.86,fs*.70,w.offroad?RED:kb.brake?GOLD:"#77949f","center",true,cell*.84);ctx.restore();
   }
 
@@ -8622,7 +8650,7 @@ body.clean-view .crt{display:none;}
     function descriptor(){
       let kind,info={sf:true},t=0,variant='';
       switch(state){
-        case 'TITLE':kind=selectedMode==='grand'?'grandLaunch':'launch';break;
+        case 'TITLE':case 'OPTIONS':kind=selectedMode==='grand'?'grandLaunch':'launch';break;
         case 'BOOT':kind='boot';break;case 'BRIEF':kind='ops';break;case 'RADIO':kind='radio';break;
         case 'CAREER':kind='career';break;case 'SCORES':kind='records';break;case 'HOW':kind='how';break;
         case 'PIT':kind='service';break;
@@ -8702,8 +8730,34 @@ body.clean-view .crt{display:none;}
       if(tail>1.2&&d.r>.0038){ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+(d.x-.5)*tail*.5,y+dy*.6,x+(d.x-.5)*tail,y+dy);ctx.strokeStyle=`rgba(155,201,211,${light*.19})`;ctx.lineWidth=Math.max(.45,r*.27);ctx.stroke();}
       if(d.age<.15){ctx.beginPath();ctx.arc(x,y,r*(1+d.age*8),0,Math.PI*2);ctx.strokeStyle=`rgba(222,243,247,${(.15-d.age)*1.8})`;ctx.lineWidth=.55;ctx.stroke();}
     }
-    if(g.wiping||weather.rain>.12){const ang=wiperAngle(g.phase);for(const px of [.39,.72]){const x=px*W,y=.785*H,dx=Math.cos(ang)*H,dy=Math.sin(ang)*H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx*.69,y+dy*.69);ctx.strokeStyle='#03090d';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#526e77';ctx.lineWidth=.8;ctx.stroke();ctx.beginPath();ctx.moveTo(x+dx*.13,y+dy*.13);ctx.lineTo(x+dx*.72,y+dy*.72);ctx.strokeStyle='#061014';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#8fa5aa';ctx.lineWidth=.65;ctx.stroke();}}
+    if(g.wiping||weather.rain>.12){const ang=wiperAngle(g.phase);for(const px of [.39,.72])drawWiper(px*W,.785*H,ang,H*.74,H);}
     ctx.restore();
+  }
+  // One wiper: pivot cap, tapered arm with its spring housing, and a framed blade hung from the arm's
+  // hook on a whiffletree of yokes, with the rubber squeegee along the glass. L is the reach, s the scale.
+  function drawWiper(x,y,ang,L,s){
+    const ux=Math.cos(ang),uy=Math.sin(ang),nx=-uy,ny=ux,P=(t,o)=>[x+ux*L*t+nx*o,y+uy*L*t+ny*o];
+    const poly=(pts,fill,stroke,lw)=>{ctx.beginPath();ctx.moveTo(...pts[0]);for(const p of pts.slice(1))ctx.lineTo(...p);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();};
+    const line=(a,b,c,lw)=>{ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.stroke();};
+    const w0=s*.011,w1=s*.0048,tip=.54,bo=s*.016;
+    ctx.lineJoin='round';ctx.lineCap='round';
+    // Arm, then its spring housing near the pivot.
+    poly([P(0,-w0),P(tip,-w1),P(tip+.012,0),P(tip,w1),P(0,w0)],'#08131a','#6d8890',Math.max(.6,s*.0016));
+    poly([P(.035,-w0*1.3),P(.21,-w0*1.02),P(.21,w0*1.02),P(.035,w0*1.3)],'#0f1c23','#8ba4ab',Math.max(.55,s*.0013));
+    line(P(.06,0),P(.19,0),'#3d555c',Math.max(.5,s*.0012));
+    // Hook down to the blade's saddle.
+    line(P(tip,0),P(.51,bo*.42),'#7c969d',Math.max(.8,s*.0026));
+    // Yokes: primary bridge across the middle, two secondaries holding the blade at four points.
+    const yoke=(a,m,b,o)=>{ctx.beginPath();ctx.moveTo(...P(a,bo));ctx.lineTo(...P(m,o));ctx.lineTo(...P(b,bo));ctx.strokeStyle='#0a1419';ctx.lineWidth=Math.max(1.6,s*.0062);ctx.stroke();ctx.strokeStyle='#8fa8ae';ctx.lineWidth=Math.max(.5,s*.0016);ctx.stroke();};
+    yoke(.30,.51,.72,bo*.42);yoke(.18,.24,.30,bo*.72);yoke(.72,.79,.86,bo*.72);
+    // Blade spine, highlight, and the rubber edge.
+    line(P(.16,bo),P(.88,bo),'#050c10',Math.max(2,s*.0095));
+    line(P(.16,bo),P(.88,bo),'#9db4ba',Math.max(.5,s*.0015));
+    line(P(.16,bo+s*.0058),P(.88,bo+s*.0058),'#25363c',Math.max(.6,s*.0024));
+    for(const t of [.16,.88])line(P(t,bo-s*.004),P(t,bo+s*.006),'#9db4ba',Math.max(.5,s*.0016));
+    // Pivot cap and nut.
+    ctx.beginPath();ctx.arc(x,y,s*.017,0,Math.PI*2);ctx.fillStyle='#071016';ctx.fill();ctx.strokeStyle='#819aa1';ctx.lineWidth=Math.max(.6,s*.0016);ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,s*.0065,0,Math.PI*2);ctx.fillStyle='#41595f';ctx.fill();
   }
   function drawAtmosphere(){
     if(weather.shelter)return;
@@ -8763,6 +8817,7 @@ body.clean-view .crt{display:none;}
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
     }
+    drawStartLights();
     applyBloom();
     // The instruments are a crisp, stable foreground layer; no impact shake or bloom blur.
     if(cockpit){ctx.setTransform(DPR,0,0,DPR,0,0);cockpitTrim();drawDash();}
@@ -8825,6 +8880,7 @@ body.clean-view .crt{display:none;}
     const gp=state==="FINISH"&&w.finishKind==="goal"?100:Math.floor((1-rem/LEG_UNITS)*100);
     if(hudCache.gp!==gp){hudCache.gp=gp;$("gateFill").style.width=gp+"%";}
     setText("gateText",state==="FINISH"&&w.finishKind==="goal"?`${LEGS*SECTORS} / ${LEGS*SECTORS} • FINISH`:"GATE "+Math.min(LEGS*SECTORS,w.cleared+1)+"/"+(LEGS*SECTORS)+" • "+(rem/UNITS_PER_KM).toFixed(1)+" KM");setText("hPlace",districtLabel());
+    updatePlaceSign();
   }
 
   // ─────────────────────────────────────────────────────────────────────
@@ -8883,7 +8939,7 @@ body.clean-view .crt{display:none;}
     const badges=[["COAST TO COAST",count>0],["GRAND FINISHER",records.some(r=>r.mode==="grand")],["CHAMPION",records.some(r=>r.pos===1)],["PODIUM",records.some(r=>r.pos<=3)],["ONE CREDIT",records.some(r=>r.retries===0)],["MASTER DRIVER",records.some(r=>r.rank==="S")],["CLEAN MACHINE",records.some(r=>r.hits===0)],["BOTH COASTAL FINISHES",records.some(r=>r.route?.at(-1)==="SAN FRAN")&&records.some(r=>r.route?.at(-1)==="LA")],["1000 CLEAN PASSES",records.reduce((n,r)=>n+(r.passes||0),0)>=1000]];
     $("careerBadges").innerHTML=badges.map(([name,earned])=>`<span class="careerBadge${earned?' earned':''}">${earned?'✓ ':''}${name}</span>`).join("");const last=records.at(-1);$("careerLast").textContent=last?`LAST FINISH • ${modeName(last.mode)} • P${last.pos} • ${last.rank} RANK • ${last.route.join(" › ")}`:"Complete a tour to earn your first career record. Earlier leaderboard entries remain available under High Scores.";
   }
-  const SAVE_FIELDS=["route","units","sector","leg","retries","cleared","totalBank","score","hull","time","maxMph","passes","shaves","hits","streak","bestStreak","elapsed"];
+  const SAVE_FIELDS=["route","units","sector","leg","retries","cleared","totalBank","score","hull","damage","time","maxMph","passes","shaves","hits","streak","bestStreak","elapsed"];
   let fullService=false, serviceMode="quick", pitJob=null;
   const serviceCost=()=>serviceMode==="full"?12:serviceMode==="quick"?4:0;
   const serviceTarget=()=>serviceMode==="full"?100:serviceMode==="quick"?Math.min(100,world.hull+18):world.hull;
@@ -8893,8 +8949,8 @@ body.clean-view .crt{display:none;}
     $('pitGarageName').textContent=name+'  /  '+d.short;
   }
   function pitButtons(busy){for(const id of ['pitExpress','pitQuick','pitFull','pitNorth','pitSouth','pitExit'])$(id).disabled=busy;$('pitSkipService').style.display=busy?'block':'none';$('pitSceneWrap').classList.toggle('working',busy);}
-  function startPitJob(choice){if(state!=='PIT'||pitJob)return;if(serviceMode==='express'){depart(choice);return;}pitJob={choice,t:0,duration:fullService?4.4:2.8,start:world.hull,target:serviceTarget(),phase:-1};pitButtons(true);tickPitJob(0);}
-  function tickPitJob(dt){if(!pitJob||state!=='PIT')return;const j=pitJob;j.t+=dt;const f=clamp(j.t/j.duration,0,1),phase=Math.min(2,Math.floor(f*3));const labels=fullService?['INSPECTING CHASSIS','BODY & GLASS REPAIR','FINAL SAFETY CHECK']:['CHECKING TIRES','QUICK BODY REPAIR','READY TO ROLL'];if(j.phase!==phase){j.phase=phase;renderDirty=true;$('pitPhase').textContent=labels[phase];if(audio.ctx&&settings.sfx)audio.tone(phase===2?660:340,.08,'triangle',.025);}$('pitRepairFill').style.width=(f*100)+'%';const hp=Math.round(j.start+(j.target-j.start)*f);$('pitStatus').textContent='SERVICE HULL '+hp+'% / '+j.target+'% • CLOCK STOPPED';if(f>=1)completePitJob();}
+  function startPitJob(choice){if(state!=='PIT'||pitJob)return;if(serviceMode==='express'){depart(choice);return;}$("sPit").classList.add("working");pitJob={choice,t:0,duration:fullService?4.4:2.8,start:world.hull,target:serviceTarget(),phase:-1};pitButtons(true);tickPitJob(0);}
+  function tickPitJob(dt){if(!pitJob||state!=='PIT')return;const j=pitJob;j.t+=dt;const f=clamp(j.t/j.duration,0,1),phase=Math.min(2,Math.floor(f*3));const labels=fullService?['INSPECTING CHASSIS','BODY & GLASS REPAIR','FINAL SAFETY CHECK']:['CHECKING TIRES','QUICK BODY REPAIR','READY TO ROLL'];if(j.phase!==phase){j.phase=phase;renderDirty=true;$('pitPhase').textContent=labels[phase];if(audio.ctx&&settings.sfx)audio.tone(phase===2?660:340,.08,'triangle',.025);}$('pitRepairFill').style.width=(f*100)+'%';const hp=Math.round(j.start+(j.target-j.start)*f);$('pitStatus').textContent='SERVICE BODY '+hp+'% / '+j.target+'% • CLOCK STOPPED';if(f>=1)completePitJob();}
   function completePitJob(){if(!pitJob||state!=='PIT')return;const choice=pitJob.choice;pitJob=null;pitButtons(false);depart(choice);}
 
   function readTour(){const d=store.get("vector1992_endurance_save",null);return d&&d.v===1&&Array.isArray(d.route)&&Number.isInteger(d.sector)&&d.sector>=0&&d.sector<SECTORS&&Number.isInteger(d.leg)&&d.leg>=0&&d.leg<(d.tourMode==="grand"?12:6)&&d.route.length>d.sector&&d.route.slice(0,d.sector+1).every((v,i)=>Number.isInteger(v)&&v>=0&&v<TOUR[i].length)&&!(d.atPit&&d.sector===SECTORS-1)&&SAVE_FIELDS.filter(k=>k!=="route").every(k=>Number.isFinite(d[k]))&&d.hull>=0&&d.hull<=100&&d.time>=0?d:null;}
@@ -8904,20 +8960,9 @@ body.clean-view .crt{display:none;}
   function restoreFinish(){const d=readFinish();if(!d)return;setTourMode(d.tourMode);resetWorld("play");Object.assign(world,d,{mode:"coast",speed:0,countdown:0});showEnding();}
   function clearFinish(){store.set(FINISH_KEY,null);store.set("vector1992_endurance_save",null);}
   function saveTour(atPit){const d={v:1,atPit,tourMode,runId:world.runId,serviceTime:world.serviceTime||0,challengeWins:world.challengeWins||0};for(const k of SAVE_FIELDS)d[k]=world[k];if(!atPit)d.units=(world.sector*LEGS+world.leg)*LEG_UNITS;return store.set("vector1992_endurance_save",d)&&!!readTour();}
-  function setService(mode){serviceMode=mode===true||mode==="full"?"full":mode==="express"?"express":"quick";fullService=serviceMode==="full";for(const [id,m] of [["pitExpress","express"],["pitQuick","quick"],["pitFull","full"]])$(id).classList.toggle("selected",serviceMode===m);const w=world;$("pitStatus").textContent="HULL "+w.hull+"% → "+serviceTarget()+"% / SERVICE +"+serviceCost()+"s OFFICIAL TIME / NEXT CLOCK -"+serviceCost()+"s";}
-  function renderTourMap(){
-    // Topological map, geographically ordered west (left) to east (right).
-    const X=(i)=>865-i*75,Y=(j)=>j?88:32;
-    let html='<path d="M15 17 H885 M15 106 H885" stroke="#153e38" stroke-dasharray="4 6" fill="none"/>';
-    for(let i=1;i<TOUR.length;i++)for(let j=0;j<TOUR[i].length;j++)for(let k=0;k<TOUR[i-1].length;k++){
-      const done=i<=world.sector&&world.route[i]===j&&world.route[i-1]===k, next=i===world.sector+1&&world.route[i-1]===k;
-      html+=`<path d="M${X(i-1)} ${Y(k)} L${X(i)} ${Y(j)}" stroke="${done?"#18ffd8":next?"#d58cff":"#16423c"}" stroke-width="${done||next?2:1}" fill="none"/>`;
-    }
-    for(let i=0;i<TOUR.length;i++)for(let j=0;j<TOUR[i].length;j++){const active=i<=world.sector&&world.route[i]===j, next=i===world.sector+1;const c=active?"#18ffd8":next?"#d58cff":"#548780";html+=`<circle cx="${X(i)}" cy="${Y(j)}" r="${i===world.sector&&active?5:3}" fill="${c}"/><text x="${X(i)}" y="${Y(j)+(j?15:-9)}" fill="${c}" font-size="10" text-anchor="middle" font-family="monospace">${TOUR[i][j].short.slice(0,8)}</text>`;}
-    $("tourMap").innerHTML=html;
-  }
+  function setService(mode){serviceMode=mode===true||mode==="full"?"full":mode==="express"?"express":"quick";fullService=serviceMode==="full";for(const [id,m] of [["pitExpress","express"],["pitQuick","quick"],["pitFull","full"]])$(id).classList.toggle("selected",serviceMode===m);const w=world;$("pitStatus").textContent="BODY "+w.hull+"% → "+serviceTarget()+"% / SERVICE +"+serviceCost()+"s OFFICIAL TIME / NEXT CLOCK -"+serviceCost()+"s";}
   function openPit(){
-    const w=world;pitJob=null;go("PIT");pitButtons(false);$("pitRepairFill").style.width="0%";$("pitPhase").textContent=tourMode==="grand"&&w.hull<75?"Long leg ahead • full service recommended.":"Select service and next destination.";drawPitGarage();$("pitTag").textContent="CHECKPOINT "+(w.sector+1)+" / "+SECTORS+" • SERVICE AREA";$("pitCity").textContent=routeInfo().name+" CLEARED";setService(w.hull===100?"express":false);renderTourMap();$("pitReport").textContent=w.cleared+"/"+(LEGS*SECTORS)+" GATES • "+timeLabel(w.elapsed)+" DRIVE TIME • "+(w.serviceTime||0)+"s SERVICE • "+w.hits+" IMPACTS • "+w.retries+" RETRIES • "+(w.challengeWins||0)+" BONUSES";
+    const w=world;pitJob=null;go("PIT");pitButtons(false);$("pitRepairFill").style.width="0%";$("pitPhase").textContent=tourMode==="grand"&&w.hull<75?"Long leg ahead • full service recommended.":"Select service and next destination.";drawPitGarage();$("pitTag").textContent="CHECKPOINT "+(w.sector+1)+" / "+SECTORS+" • SERVICE AREA";$("pitCity").textContent=routeInfo().name+" CLEARED";setService(w.hull===100?"express":false);renderUSMap($("tourMap"),{choices:true});$("sPit").classList.remove("working");$("pitReport").textContent=w.cleared+"/"+(LEGS*SECTORS)+" GATES • "+timeLabel(w.elapsed)+" DRIVE TIME • "+(w.serviceTime||0)+"s SERVICE • "+w.hits+" IMPACTS • "+w.retries+" RETRIES • "+(w.challengeWins||0)+" BONUSES";
     $("pitRace").textContent="RIVAL BENCHMARKS • "+(w.splitLabel||paceResult().label);
     $("pitStandings").hidden=true;$("pitStandingsToggle").textContent="VIEW ALL 8 SPLITS";$("pitStandingsToggle").setAttribute("aria-expanded","false");
     $("pitStandings").innerHTML=rivalStandings(w).map((r,i)=>`<span class="${r.player?'driver':''}" title="${r.style}">${i+1}. ${r.name} • ${timeLabel(r.t)}</span>`).join("");
@@ -8926,7 +8971,7 @@ body.clean-view .crt{display:none;}
   }
   function rebuildStage(){const w=world;resetLegGoal(w);w.formationLeg=-1;w.props=[];w.traffic=[];w.streams=makeStreams();for(const st of w.streams)st.next+=w.units-20;w.gates=Array.from({length:LEGS-w.leg},(_,i)=>{const k=w.leg+i+1;return {wz:w.sector*SECTOR_UNITS+k*LEG_UNITS,finish:w.sector===SECTORS-1&&k===LEGS,spawned:false}});w.spawnT=.4;w.cracks=w.hull>=95?[]:w.cracks.slice(-6);w.banner=null;w.texts=[];w.sparks=[];w.inv=2;w.warnSec=99;w.speed=0;w.carX=0;w.steer=0;w.lateral=0;w.throttle=0;w.handling=null;w.countdown=3.6;w.lastCount=9;spawnProps();for(let i=0;i<3;i++)spawnTraffic(100+i*55);}
   function depart(choice){if(state!=="PIT")return;const w=world,bank=Math.min(12,Math.max(0,Math.floor(w.time)));w.sector++;w.leg=0;w.route[w.sector]=choice;w.units=w.sector*SECTOR_UNITS;w.hull=serviceTarget();w.serviceTime=(w.serviceTime||0)+serviceCost();if(fullService||w.hull>=95)w.cracks=[];else w.cracks=w.cracks.slice(-Math.ceil((100-w.hull)/10));w.time=stageTime()+bank-serviceCost();recordSplit();rebuildStage();saveTour(false);go("PLAY");}
-  function continueTour(){const d=readTour();if(!d)return;setTourMode(d.tourMode);resetWorld("play");for(const k of SAVE_FIELDS)world[k]=d[k];world.runId=d.runId;world.serviceTime=Math.max(0,Number(d.serviceTime)||0);world.challengeWins=Math.max(0,Number(d.challengeWins)||0);audio.prepareRaceOpening(world.runId||"legacy-save",d.cleared===0&&d.sector===0&&d.leg===0);recordSplit();rebuildStage();if(d.atPit)openPit();else go("PLAY");}
+  function continueTour(){const d=readTour();if(!d)return;setTourMode(d.tourMode);resetWorld("play");for(const k of SAVE_FIELDS)world[k]=d[k];world.damage=Number(d.damage)||0;if(!d.atPit)world.hull=100;world.runId=d.runId;world.serviceTime=Math.max(0,Number(d.serviceTime)||0);world.challengeWins=Math.max(0,Number(d.challengeWins)||0);audio.prepareRaceOpening(world.runId||"legacy-save",d.cleared===0&&d.sector===0&&d.leg===0);recordSplit();rebuildStage();if(d.atPit)openPit();else go("PLAY");}
   function retryTour(){const d=readTour();if(!d){beginRun();return;}const attempts=Math.max(world.retries||0,d.retries||0)+(world.finishKind?0:1);continueTour();world.retries=attempts;saveTour(d.atPit);}
   function startAttract() {
     resetWorld("attract");
@@ -8981,7 +9026,7 @@ body.clean-view .crt{display:none;}
     $("eLocks").textContent = String(w.passes);
     $("eSpeed").textContent = w.maxMph + " MPH";
     $("eTimeB").textContent = kind === "goal" ? "+" + fmt(w.timeBonus) : "—";
-    $("eHullB").textContent = kind === "goal" ? "+" + fmt(w.hullBonus) : "—";
+    $("eHullB").textContent = kind === "goal" ? (w.hullBonus < 0 ? "−" : "+") + fmt(Math.abs(w.hullBonus)) : "—";
     $("eShaves").textContent = String(w.shaves);
     $("eChain").textContent = "x"+w.bestStreak;
     $("eElapsed").textContent = Math.floor(w.elapsed/60)+":"+String(Math.floor(w.elapsed%60)).padStart(2,"0");
@@ -9121,6 +9166,8 @@ body.clean-view .crt{display:none;}
   on("bHow", () => { howThenRun = false; go("HOW"); });
   on("bScores", () => { scoresAuto = false; go("SCORES"); });
   on("bCredits", () => go("CREDITS"));
+  on("bOptions", () => go("OPTIONS"));
+  on("bOptionsBack", () => go("TITLE"), "back");
   on("bHowGo", beginRun);
   on("bHowBack", () => go("TITLE"), "back");
   on("bScoresBack", () => go("TITLE"), "back");
@@ -9258,7 +9305,7 @@ body.clean-view .crt{display:none;}
   requestAnimationFrame(loop);
 
   if (/[?&]debug\b/.test(location.search)) {
-    window.__v92 = {get Intro(){return Intro;},musicRegions,regionUrban,regionWeights,roadsidePalette,transitionPlots,transitionEnvironment,engineAcoustics,passingSound,audio,cockpitLayout,cockpitTrim,stepHandling,tireGrip,handlingState,applyImpact,stepWindshield,clearWindshield,get windshieldStats(){return {drops:glassState.drops.length,impacts:glassState.impacts,merged:glassState.merged,swept:glassState.swept,wiping:glassState.wiping,phase:glassState.phase,spray:sprayCount};},weatherAt,get waterStats(){return {...waterStats};},prepareWater,terrainKind,terrainBlend,ridgeProfile,uplandHeight,roadBank,barrierPosition,mountainRail,bankHeight,plantSpecies,naturalTree,palmTree,desertPlant,drawLandscape,edgeEnergy,get sceneLamps(){return sceneLamps;},get sceneEmitters(){return sceneEmitters;}, skyState,skyProject,drawMountLee,HOLLYWOOD_SIGN,laActive,laDistrict,laLength,laStart,losAngeles,drawLA,LA_DISTRICTS,coastProps,coastWild,drawCoast,pacificProps,pacificWild,drawPacific,sanFran, sierraProps,sierraWild,drawSierra,refreshTitleHeroPanel, historicCityProps, desertLandmarks,desertWild,drawDesertBasin,paintSaltFlats,desertBasinHorizon,greatBasinChapter,greatBasinPlace,greatBasinProps,greatBasinCitySection,greatBasinCity,greatBasinEnvironment,drawGreatBasin,drawGreatBasinHorizon,flagstaff,southwestLandmarks,southwestWild,drawSouthwest,rockChapter,rockPlace,rockProps,rockCitySection,rockCity,rockEnvironment,drawRock, westChapter,westPlace,westProps,westEnvironment,drawWest, southChapter,southPlace,southProps,southCitySection,southCity,southEnvironment,drawSouth, frontChapter,frontPlace,frontProps,frontCitySection,frontCity,frontEnvironment,drawFront,frontRangeStrength, riverChapter,riverPlace,riverProps,riverEnvironment,drawRiver, plainsChapter,plainsPlace,plainsProps,plainsCity,plainsCitySection,drawPlains, heartChapter,heartPlace,heartProps,drawHeart,midChapter,midPlace,midProps,midCitySection,midCity,drawMid,umChapter,umPlace,umProps,umCitySection,umCity,drawUm, railLimits,contactRail,trafficDamage,ilChapter,ilPlace,ilProps,ilCitySection,ilCity,drawIl, wiChapter,wiPlace,wiProps,wiCitySection,wiCity,drawWi,oiChapter,oiPlace,oiProps,drawOi, inChapter,inPlace,inProps,inCitySection,inCity,drawIn,mwChapter,mwPlace,mwProps,drawMw,ohChapter,ohPlace,ohProps,drawOh,motorSection,motorCity,grapeChapter,grapePlace,grapeProps,drawMotor,glChapter,glPlace,glProps,drawGl,pa4Chapter,pa4Place,pa4Props,drawPa4,coalChapter,coalPlace,coalProps,drawCoal,paChapter,paPlace,paProps,pittSection,pittCity,drawPa, susqChapter,susqActive,susqProps,drawSusq, buffaloSection,buffaloCity,drawBuffalo, rocChapter,rocActive,rocProps,drawRoc,syrChapter,syrActive,syrProps,drawSyr,uticaChapter,uticaActive,uticaProps,drawUtica,schenChapter,schenActive,schenProps,drawSchen,phillySection,phillyCity,drawPhilly,bensalemChapter,bensalemActive,bensalemProps,bensalemOval,drawBensalem,trentonChapter,trentonActive,trentonProps,drawTrenton,brunswickChapter,brunswickActive,brunswickProps,brunswickScene,drawBrunswick,newarkChapter,newarkActive,newarkProps,newarkScene,drawNewark, albanySection,albanyCity,drawAlbany, catskillActive,catskillChapter,catskillProps,catskillProfile, newburghActive,newburghChapter,newburghProfile,newburghProps, bearActive,bearChapter,bearHeight,bearTowers,bearCable,bearProps, nyackActive,nyackProps,tappanHeight, get world() { return world; }, get state() { return state; }, get legs(){return LEGS;},get goal(){return GOAL_UNITS;},get viewRange(){return VIEW_FAR;},get trafficRange(){return FAR;},get qualityIndex(){return qualityIndex;},get dpr(){return DPR;},cycleQuality,sampleQuality,setQualityIndex, chooseMode, go, beginRun, simulate, render, finishRun, depart, openPit, startPitJob, tickPitJob, completePitJob, continueTour, readTour, readFinish, retryTour, autopilot, cityGeometry, drawHistoric, drawBldg, drawCar, districtLabel, lightProfile, corridorTheme, corridorPlan, corridorChapter, infrastructure, roadsideWorks, drawRoadworks, drawPlace, hudsonActive, hudsonEnvironment, highwayRoute, rampAt, places, placeProps, placeAt, sceneryAt, originInfo, routeInfo, elevationAt, gradeAt, engineeringSections, engineeringAt, P, updateCam, updateHUD, banner, addText, spawnProps, paceResult, rivalStandings, readCareer, renderCareer, showEnding, startCinema, skipCinema, cinemaData, update, encounterAt, rivalEncounterAt, tryRivalEncounter, tryFormation, resetLegGoal, awardLegGoal, legGoalStatus, laneSafe, trafficDriver,trafficFlow,trafficSignal,spawnTraffic, updateTraffic, setService, inp: kb, scores: () => scores };
+    window.__v92 = {get Intro(){return Intro;},musicRegions,drawWiper,renderUSMap,regionUrban,regionWeights,roadsidePalette,transitionPlots,transitionEnvironment,engineAcoustics,passingSound,audio,cockpitLayout,cockpitTrim,stepHandling,tireGrip,handlingState,applyImpact,stepWindshield,clearWindshield,get windshieldStats(){return {drops:glassState.drops.length,impacts:glassState.impacts,merged:glassState.merged,swept:glassState.swept,wiping:glassState.wiping,phase:glassState.phase,spray:sprayCount};},weatherAt,get waterStats(){return {...waterStats};},prepareWater,terrainKind,terrainBlend,ridgeProfile,uplandHeight,roadBank,barrierPosition,mountainRail,bankHeight,plantSpecies,naturalTree,palmTree,desertPlant,drawLandscape,edgeEnergy,get sceneLamps(){return sceneLamps;},get sceneEmitters(){return sceneEmitters;}, skyState,skyProject,drawMountLee,HOLLYWOOD_SIGN,laActive,laDistrict,laLength,laStart,losAngeles,drawLA,LA_DISTRICTS,coastProps,coastWild,drawCoast,pacificProps,pacificWild,drawPacific,sanFran, sierraProps,sierraWild,drawSierra,refreshTitleHeroPanel, historicCityProps, desertLandmarks,desertWild,drawDesertBasin,paintSaltFlats,desertBasinHorizon,greatBasinChapter,greatBasinPlace,greatBasinProps,greatBasinCitySection,greatBasinCity,greatBasinEnvironment,drawGreatBasin,drawGreatBasinHorizon,flagstaff,southwestLandmarks,southwestWild,drawSouthwest,rockChapter,rockPlace,rockProps,rockCitySection,rockCity,rockEnvironment,drawRock, westChapter,westPlace,westProps,westEnvironment,drawWest, southChapter,southPlace,southProps,southCitySection,southCity,southEnvironment,drawSouth, frontChapter,frontPlace,frontProps,frontCitySection,frontCity,frontEnvironment,drawFront,frontRangeStrength, riverChapter,riverPlace,riverProps,riverEnvironment,drawRiver, plainsChapter,plainsPlace,plainsProps,plainsCity,plainsCitySection,drawPlains, heartChapter,heartPlace,heartProps,drawHeart,midChapter,midPlace,midProps,midCitySection,midCity,drawMid,umChapter,umPlace,umProps,umCitySection,umCity,drawUm, railLimits,contactRail,trafficDamage,ilChapter,ilPlace,ilProps,ilCitySection,ilCity,drawIl, wiChapter,wiPlace,wiProps,wiCitySection,wiCity,drawWi,oiChapter,oiPlace,oiProps,drawOi, inChapter,inPlace,inProps,inCitySection,inCity,drawIn,mwChapter,mwPlace,mwProps,drawMw,ohChapter,ohPlace,ohProps,drawOh,motorSection,motorCity,grapeChapter,grapePlace,grapeProps,drawMotor,glChapter,glPlace,glProps,drawGl,pa4Chapter,pa4Place,pa4Props,drawPa4,coalChapter,coalPlace,coalProps,drawCoal,paChapter,paPlace,paProps,pittSection,pittCity,drawPa, susqChapter,susqActive,susqProps,drawSusq, buffaloSection,buffaloCity,drawBuffalo, rocChapter,rocActive,rocProps,drawRoc,syrChapter,syrActive,syrProps,drawSyr,uticaChapter,uticaActive,uticaProps,drawUtica,schenChapter,schenActive,schenProps,drawSchen,phillySection,phillyCity,drawPhilly,bensalemChapter,bensalemActive,bensalemProps,bensalemOval,drawBensalem,trentonChapter,trentonActive,trentonProps,drawTrenton,brunswickChapter,brunswickActive,brunswickProps,brunswickScene,drawBrunswick,newarkChapter,newarkActive,newarkProps,newarkScene,drawNewark, albanySection,albanyCity,drawAlbany, catskillActive,catskillChapter,catskillProps,catskillProfile, newburghActive,newburghChapter,newburghProfile,newburghProps, bearActive,bearChapter,bearHeight,bearTowers,bearCable,bearProps, nyackActive,nyackProps,tappanHeight, get world() { return world; }, get state() { return state; }, get legs(){return LEGS;},get goal(){return GOAL_UNITS;},get viewRange(){return VIEW_FAR;},get trafficRange(){return FAR;},get qualityIndex(){return qualityIndex;},get dpr(){return DPR;},cycleQuality,sampleQuality,setQualityIndex, chooseMode, go, beginRun, simulate, render, finishRun, depart, openPit, startPitJob, tickPitJob, completePitJob, continueTour, readTour, readFinish, retryTour, autopilot, cityGeometry, drawHistoric, drawBldg, drawCar, districtLabel, lightProfile, corridorTheme, corridorPlan, corridorChapter, infrastructure, roadsideWorks, drawRoadworks, drawPlace, hudsonActive, hudsonEnvironment, highwayRoute, rampAt, places, placeProps, placeAt, sceneryAt, originInfo, routeInfo, elevationAt, gradeAt, engineeringSections, engineeringAt, P, updateCam, updateHUD, banner, addText, spawnProps, paceResult, rivalStandings, readCareer, renderCareer, showEnding, startCinema, skipCinema, cinemaData, update, encounterAt, rivalEncounterAt, tryRivalEncounter, tryFormation, resetLegGoal, awardLegGoal, legGoalStatus, laneSafe, trafficDriver,trafficFlow,trafficSignal,spawnTraffic, updateTraffic, setService, inp: kb, scores: () => scores };
   }
   // ─────────────────────────────────────────────────────────────────────
   // 39-shed-games-intro.js — The Shed Games studio intro (state "INTRO"), shown before the boot terminal.
@@ -9631,6 +9678,8 @@ body.clean-view .crt{display:none;}
   const AHEAD = 6;             // seconds of music kept scheduled ahead of the audio clock
   const CACHE_BYTES = 48e6;    // decoded audio kept in memory (one 30 s piece is about 11.5 MB)
   const SONG_OVERLAP = .8;     // a race song starts this long before the previous one has faded out
+  const STING_LEVEL = .65;     // stingers sit under the music, as accents
+  const HARD_FADE = 3;         // seconds of crossfade out of a song that ends abruptly
   function decodeAudio(ctx, data) {   // old Safari only has the callback form of decodeAudioData
     return new Promise((ok, no) => { const p = ctx.decodeAudioData(data, ok, no); if (p && p.then) p.then(ok, no); });
   }
@@ -9699,6 +9748,7 @@ body.clean-view .crt{display:none;}
       for (const s of this.sources) { try { s.stop(t + fade + .02); } catch (_) {} }
       if (!this.sources.size) this.release();
     }
+    fadeOut(at, sec) { if (this.stopped) return; const p = this.g.gain, t = Math.max(at, this.st.ctx.currentTime); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(0, t + sec); }
     release() { if (!this.st.voices.delete(this)) return; this.g.disconnect(); this.st.trim(); }
   }
 
@@ -9815,7 +9865,7 @@ body.clean-view .crt{display:none;}
       return last;
     },
     // Start the next race song at audio time `at`, or resume the one interrupted by the pit stop.
-    nextSong(at = 0, resume = false) {
+    nextSong(at = 0, resume = false, fadeIn = 0) {
       let id = null, from = 0;
       while (this.openingQueue.length && !id) { const q = this.openingQueue.shift(); if (this.recorded(q)) id = q; }
       const r = this.resume; this.resume = null;
@@ -9823,8 +9873,13 @@ body.clean-view .crt{display:none;}
       if (!id) id = this.pickRaceSong();
       if (!id) { this.cur = null; this.synth(raceTrackForSector()); return; }
       if (!from) { this.played[id] = ++this.serial; this.lastSong = id; }
-      const v = this.cur = this.st.play(id, { at, from, fade: from ? 1.5 : 0 });
-      v.onEnd = w => { if (this.cur === w && this.mode === "race") this.nextSong(w.endAt - SONG_OVERLAP); };
+      const v = this.cur = this.st.play(id, { at, from, fade: from ? 1.5 : fadeIn });
+      v.onEnd = w => {
+        if (this.cur !== w || this.mode !== "race") return;
+        // A song that stops abruptly (hardEnd, measured by the encoder) fades out over HARD_FADE into the next.
+        if (w.m.hardEnd) { w.fadeOut(w.endAt - HARD_FADE, HARD_FADE); this.nextSong(w.endAt - HARD_FADE, false, 1.2); }
+        else this.nextSong(w.endAt - SONG_OVERLAP);
+      };
       clearTimeout(this.toastT);
       this.toastT = setTimeout(() => {
         if (this.cur !== v || this.mode !== "race") return;
@@ -9833,7 +9888,7 @@ body.clean-view .crt{display:none;}
       }, Math.max(0, (v.start - this.now()) * 1000));
     },
     // A one-shot stinger over whatever is playing.
-    sting(id) { if (this.ctx && this.recorded(id)) this.st.play(id); },
+    sting(id) { if (this.ctx && this.recorded(id)) this.st.play(id, { level: SONG_LEVEL * STING_LEVEL }); },
 
     // Replace the music with a menu loop or Victory Drive (crossfaded).
     menuMusic(id) {
@@ -9949,6 +10004,157 @@ body.clean-view .crt{display:none;}
     },
     stopSynth() { if (this.timer) clearInterval(this.timer); this.timer = null; this.synthName = null; },
   });
+  // ─────────────────────────────────────────────────────────────────────
+  // 41-route-map.js — Where am I: the vector map of the United States (pause and pit stop), the green
+  // highway signs for places along the road, and the start lights of every countdown.
+  // ─────────────────────────────────────────────────────────────────────
+
+  // ---- The map ----
+  // Lower-48 outline and Lake Michigan as [longitude, latitude], simplified for a 900 x 490 map.
+  const US_OUTLINE = [[-124.7,48.4],[-123.1,49],[-95.2,49],[-94.6,48.7],[-93,48.6],[-91.4,48.1],[-89.6,48],[-92.1,46.7],[-90.4,46.6],
+    [-87.6,46.5],[-84.6,46.5],[-84.4,45.8],[-83.4,45.1],[-83.3,44.3],[-82.5,43.9],[-82.4,43],[-83.1,42.3],[-83.5,41.7],[-81.7,41.5],
+    [-80.1,42.1],[-78.9,42.9],[-79,43.3],[-77.6,43.3],[-76.5,43.5],[-76.2,44.1],[-75,44.9],[-71.5,45],[-70.8,45.4],[-70,46.7],
+    [-69.2,47.4],[-68.2,47.3],[-67.8,47.1],[-67.8,45.7],[-67,44.8],[-68.8,44.3],[-70.2,43.7],[-70.7,42.9],[-70.6,42.6],[-71,42.3],
+    [-70,42.05],[-70.5,41.6],[-71.4,41.4],[-72.9,41.3],[-73.7,40.9],[-74,40.6],[-74.1,39.8],[-74.9,38.9],[-75.1,38.3],[-75.6,37.5],
+    [-76,36.9],[-75.6,35.9],[-75.5,35.2],[-76.5,34.7],[-77.9,33.9],[-79.2,33.2],[-80.6,32.3],[-81.4,31.1],[-81.3,29.9],[-80.6,28.4],
+    [-80,26.7],[-80.4,25.2],[-81.1,25.1],[-81.8,26.1],[-82.6,27.6],[-82.8,28.7],[-83.7,29.9],[-84.4,30],[-85.4,29.7],[-86.5,30.4],
+    [-88,30.4],[-89.5,30.2],[-89.2,29.2],[-90.2,29.1],[-91.5,29.5],[-93.3,29.8],[-94.7,29.4],[-95.9,28.6],[-97.2,27.6],[-97.4,26],
+    [-99.1,26.4],[-99.5,27.5],[-100.3,28.3],[-101.4,29.8],[-102.4,29.8],[-103.1,29],[-104.5,29.6],[-106.5,31.8],[-108.2,31.8],
+    [-108.2,31.3],[-111.1,31.3],[-114.8,32.5],[-117.1,32.5],[-117.3,33.2],[-118.5,34],[-119.6,34.4],[-120.6,34.6],[-120.9,35.4],
+    [-121.9,36.3],[-122,36.95],[-122.5,37.5],[-122.5,37.8],[-123,38.2],[-123.8,39.4],[-124.4,40.4],[-124.2,41.8],[-124.5,42.8],
+    [-124,44.6],[-123.9,46.2],[-124.1,47],[-124.7,48.4]];
+  const LAKE_MICHIGAN = [[-87.5,41.6],[-86.6,41.9],[-86.2,42.8],[-86.5,43.7],[-86.3,44.8],[-85.6,45.2],[-85,45.8],[-86.5,45.9],
+    [-87.6,45.1],[-87.8,44.2],[-87.9,43],[-87.8,42.2]];
+  // Label placement per city: [dx, dy, text-anchor].
+  const MAP_LABEL = { NYC:[10,6,"start"], ALBANY:[0,-12,"middle"], PHILLY:[-10,16,"end"], BUFFALO:[0,-12,"middle"], PITTSBURGH:[-10,18,"end"],
+    DETROIT:[-8,-10,"end"], CLEVELAND:[8,18,"start"], CHICAGO:[-10,-8,"end"], INDY:[0,24,"middle"], MILWAUKEE:[-10,-6,"end"],
+    "ST LOUIS":[0,24,"middle"], MINNEAPOLIS:[0,-12,"middle"], KC:[0,24,"middle"], OMAHA:[0,-12,"middle"], OKC:[0,24,"middle"],
+    DENVER:[10,6,"start"], "SANTA FE":[0,24,"middle"], "SALT LAKE":[0,-12,"middle"], FLAGSTAFF:[0,24,"middle"], RENO:[0,-12,"middle"],
+    "LAS VEGAS":[10,16,"start"], "SAN FRAN":[-10,6,"end"], LA:[-10,10,"end"] };
+  const mapXY = (lon, lat) => [Math.round((lon + 125.5) * 15 + 8), Math.round((49.6 - lat) * 19 + 8)];
+  const mapPath = pts => "M" + pts.map(p => mapXY(p[0], p[1]).join(" ")).join("L") + "Z";
+  const svgEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+  // Draw the route map into an <svg viewBox="0 0 900 490">. opts.choices: highlight the two next
+  // destinations of the pit stop and make them clickable (they start the pit job like the buttons do).
+  function renderUSMap(svg, opts = {}) {
+    if (!svg) return;
+    const w = world, sector = clamp(w.sector, 0, SECTORS - 1), atPit = !!opts.choices;
+    const city = i => TOUR[i][w.route?.[i] || 0], P = c => mapXY(c.lon, c.lat);
+    let h = '<defs><filter id="' + svg.id + 'Glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>';
+    for (let lon = -120; lon <= -70; lon += 5) { const a = mapXY(lon, 49.6), b = mapXY(lon, 24.5); h += `<path d="M${a[0]} ${a[1]}V${b[1]}" stroke="#0f2c33" stroke-width="1"/>`; }
+    for (let lat = 25; lat <= 45; lat += 5) { const a = mapXY(-125.5, lat), b = mapXY(-66.5, lat); h += `<path d="M${a[0]} ${a[1]}H${b[0]}" stroke="#0f2c33" stroke-width="1"/>`; }
+    const land = mapPath(US_OUTLINE), lake = mapPath(LAKE_MICHIGAN);
+    h += `<path d="${land}" fill="none" stroke="#2fd8c8" stroke-width="7" opacity=".28" filter="url(#${svg.id}Glow)"/>`;
+    h += `<path d="${land}" fill="#0a2029" stroke="#46e6d4" stroke-width="2.2" stroke-linejoin="round"/>`;
+    h += `<path d="${lake}" fill="#041219" stroke="#2fb7ab" stroke-width="1.6"/>`;
+    // Every road of the tour: each city links to both cities of the next stop.
+    for (let i = 0; i < SECTORS - 1; i++) for (const a of TOUR[i]) for (const b of TOUR[i + 1]) {
+      const p = P(a), q = P(b); h += `<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" stroke="#2b6068" stroke-width="2" stroke-dasharray="5 7"/>`;
+    }
+    // The road already driven, and the stage in progress.
+    const done = []; for (let i = 0; i <= (atPit ? sector : sector - 1); i++) done.push(P(city(i)));
+    if (done.length > 1) h += `<path d="M${done.map(p => p.join(" ")).join("L")}" fill="none" stroke="#ffce78" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    let car = P(city(0));
+    if (!atPit && sector > 0) {
+      const a = P(city(sector - 1)), b = P(city(sector)), t = legProgress(), m = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      h += `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="#7ff3e4" stroke-width="3" stroke-dasharray="8 6"/><path d="M${a[0]} ${a[1]}L${m[0]} ${m[1]}" stroke="#ffce78" stroke-width="5" stroke-linecap="round"/>`;
+      car = m;
+    } else if (atPit) car = P(city(sector));
+    // Cities: the next destinations (at the pit), the route so far, the rest.
+    const next = atPit && sector < SECTORS - 1 ? TOUR[sector + 1] : [];
+    for (const [i, d] of next.entries()) { const p = car, q = P(d); h += `<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" stroke="#ff8bd8" stroke-width="4" stroke-dasharray="10 6"/>`; }
+    // Labels are placed greedily, most important first, at the first candidate spot that overlaps no
+    // other label, dot or the legend; a minor label with no free spot is left out.
+    const items = [];
+    for (let i = 0; i < SECTORS; i++) for (const d of TOUR[i]) {
+      const choice = next.indexOf(d), visited = i <= sector && d === city(i) && (i < sector || atPit || sector === 0), here = i === sector && d === city(i);
+      items.push({ d, choice, visited, here, rank: choice >= 0 ? 0 : here ? 1 : visited ? 2 : 3 });
+    }
+    items.sort((a, b) => a.rank - b.rank);
+    const boxes = items.map(o => { const [x, y] = P(o.d); return [x - 5, y - 5, x + 5, y + 5]; });
+    boxes.push([0, 405, 560, 490]);
+    const free = r => !boxes.some(b => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]);
+    let dots = "", labels = "";
+    for (const o of items) {
+      const [x, y] = P(o.d), size = o.choice >= 0 ? 27 : o.visited || o.here ? 20 : 17;
+      const text = (o.choice >= 0 ? (o.choice ? "02 " : "01 ") : "") + o.d.short, tw = text.length * size * .62, g = o.choice >= 0 ? 14 : 9;
+      const pref = MAP_LABEL[o.d.short] || [10, 6, "start"];
+      const spots = [[pref[2], pref[0], pref[1]], ["start", g, 6], ["end", -g, 6], ["middle", 0, -g - 2], ["middle", 0, size + g - 2], ["start", g, -g], ["end", -g, -g], ["start", g, size + 2], ["end", -g, size + 2], ["middle", 0, -g - 14], ["middle", 0, size + g + 12], ["end", -g - 10, -g - 8], ["start", g + 10, size + 10]];
+      let placed = null;
+      for (const [anchor, dx, dy] of spots) {
+        const lx = x + dx, ly = y + dy, x0 = anchor === "start" ? lx : anchor === "end" ? lx - tw : lx - tw / 2, r = [x0 - 2, ly - size * .82, x0 + tw + 2, ly + size * .22];
+        if (r[0] < 2 || r[2] > 898 || r[1] < 2 || r[3] > 488) continue;
+        if (free(r)) { placed = { anchor, lx, ly }; boxes.push(r); break; }
+      }
+      if (o.choice >= 0) {
+        dots += `<g class="mapChoice" data-choice="${o.choice}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="28" fill="transparent"/>`
+          + `<circle cx="${x}" cy="${y}" r="9" fill="#ff8bd8"><animate attributeName="r" values="7;12;7" dur="1.4s" repeatCount="indefinite"/></circle>`;
+        if (!placed) placed = { anchor: "start", lx: x + g, ly: y + 6 };
+        dots += `<text x="${placed.lx}" y="${placed.ly}" text-anchor="${placed.anchor}" font-size="27" font-weight="700" fill="#ffe2f6" stroke="#05121a" stroke-width="5" paint-order="stroke">${svgEsc(text)}</text></g>`;
+        continue;
+      }
+      dots += `<circle cx="${x}" cy="${y}" r="${o.visited ? 6 : 4}" fill="${o.visited ? "#ffce78" : "#4f8189"}"/>`;
+      if (placed) labels += `<text x="${placed.lx}" y="${placed.ly}" text-anchor="${placed.anchor}" font-size="${size}" fill="${o.visited ? "#ffe1a8" : o.here ? "#c9fff6" : "#7fa7ad"}" stroke="#05121a" stroke-width="4" paint-order="stroke">${svgEsc(text)}</text>`;
+    }
+    h += labels + dots;
+    // You are here.
+    h += `<circle cx="${car[0]}" cy="${car[1]}" r="11" fill="none" stroke="#7ff3e4" stroke-width="3"><animate attributeName="r" values="9;19;9" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="${car[0]}" cy="${car[1]}" r="7" fill="#7ff3e4"/>`;
+    // Legend in the empty Pacific corner.
+    const to = city(sector).name;
+    const line1 = atPit ? `${to} • CHECKPOINT ${sector + 1} / ${SECTORS}` : sector ? `STAGE ${sector + 1} / ${SECTORS} • ${city(sector - 1).name} → ${to}` : `STAGE 1 / ${SECTORS} • LEAVING NEW YORK`;
+    const kmLeft = Math.max(0, (GOAL_UNITS - Math.min(w.units, GOAL_UNITS)) / UNITS_PER_KM);
+    h += `<text x="18" y="440" font-size="21" font-weight="700" fill="#e8fff8">${svgEsc(line1)}</text>`;
+    h += `<text x="18" y="470" font-size="18" fill="#9fc7c2">${atPit ? "TAP A PINK CITY TO CHOOSE • " : ""}${Math.round(kmLeft).toLocaleString("en-US")} KM TO THE PACIFIC</text>`;
+    svg.innerHTML = h;
+    if (atPit) svg.querySelectorAll(".mapChoice").forEach(g => g.addEventListener("click", () => { audio.unlock(); audio.ui(); startPitJob(+g.dataset.choice); }));
+  }
+
+  // ---- Highway signs ----
+  // A green sign under the timer: the destination at each green light, then each town as you enter it.
+  let signPlace = null, signSector = -1, signTimer = 0;
+  function showPlaceSign(top, name) {
+    const el = $("placeSign"); if (!el) return;
+    el.innerHTML = `<small>${svgEsc(top)}</small><b>${svgEsc(name)}</b>`;
+    el.classList.add("on"); clearTimeout(signTimer); signTimer = setTimeout(() => el.classList.remove("on"), 3600);
+  }
+  function updatePlaceSign() {
+    const w = world;
+    if (w.mode !== "play" || state !== "PLAY") { $("placeSign")?.classList.remove("on"); return; }
+    if (w.countdown > .6) return;
+    if (w.sector !== signSector) {
+      signSector = w.sector; signPlace = placeAt(w.units)?.label || null;
+      const km = Math.max(0, ((w.sector + 1) * SECTOR_UNITS - w.units) / UNITS_PER_KM);
+      showPlaceSign(w.sector === 0 ? "DEPARTING" : "NEXT STOP • " + Math.round(km) + " KM", w.sector === 0 ? "NEW YORK CITY" : routeInfo().name);
+      return;
+    }
+    const p = placeAt(w.units), label = p ? p.label : null;
+    if (label && label !== signPlace) { signPlace = label; showPlaceSign("NOW ENTERING", label); }
+  }
+
+  // ---- Start lights ----
+  // Red, red, yellow, green over the countdown of every stage, above the road.
+  function drawStartLights() {
+    const w = world;
+    if (w.mode !== "play" || w.countdown <= 0 || (state !== "PLAY" && state !== "PAUSE")) return;
+    const n = Math.max(0, Math.ceil(w.countdown - .6)), on = n >= 2 ? 0 : n === 1 ? 1 : 2;
+    const alpha = n === 0 ? clamp(w.countdown / .6, 0, 1) : 1;
+    const r = Math.min(W, H) * .042, gap = r * 2.75, cx = W / 2, cy = H * .36;
+    const lamps = [["#ff3b4f", "#3a1418"], ["#ffc23b", "#3a3012"], ["#41f08a", "#10301d"]];
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.fillStyle = "#061016e6"; ctx.strokeStyle = "#8fb1b8"; ctx.lineWidth = Math.max(1, r * .07);
+    ctx.beginPath(); ctx.roundRect(cx - gap * 1.5, cy - r * 1.45, gap * 3, r * 2.9, r * .5); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const x = cx + (i - 1) * gap, lit = i === on;
+      ctx.beginPath(); ctx.arc(x, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = lit ? lamps[i][0] : lamps[i][1];
+      if (lit) { ctx.shadowColor = lamps[i][0]; ctx.shadowBlur = r * 1.6; }
+      ctx.fill(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#0b161b"; ctx.lineWidth = r * .12; ctx.stroke();
+      if (lit) { ctx.beginPath(); ctx.arc(x - r * .3, cy - r * .3, r * .28, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fill(); }
+    }
+    ctx.restore();
+  }
 })();
 </script>
 <!-- Soundtrack data (base64 Opus), read on demand by the audio engine -->
